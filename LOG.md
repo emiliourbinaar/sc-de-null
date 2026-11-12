@@ -24,3 +24,10 @@ added as new dated notes, never by editing old entries.
   2. The gene set in the file contains XIST but none of the Y-linked genes
      checked (including RPS4Y1), and there is no donor sex column.
 - No differential expression test has been run.
+- Gate A accepted by Emilio. Decisions: dose-response levels are 25, 50, 100,
+  180 and all, with "all" labelled as the unbalanced level; add a descriptive
+  per-donor XIST tabulation to the inspection script.
+- Added the XIST tabulation (per donor and condition, all cell types: fraction
+  of cells with XIST > 0, mean XIST count, XIST per 10k counts) and re-ran
+  `python -m scdenull.inspect_data`. Output: `results/xist_by_donor.csv` and a
+  new section in `results/inspection.md`. Descriptive only; no test.

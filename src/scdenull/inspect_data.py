@@ -116,6 +116,39 @@ def main() -> None:
             f"sex-linked genes not in var {absent}"
         )
     )
+    out.append(
+        "There is no donor sex column, and the Y-linked genes checked "
+        f"({', '.join(absent)}) are absent from the gene set in this file. "
+        "Whether they were removed upstream or were never detected cannot be "
+        "determined from the file.\n"
+    )
+
+    out.append("## XIST per donor (descriptive, all cell types)\n")
+    out.append(
+        "XIST is expressed from the inactive X chromosome, so it is normally "
+        "detected in female cells and near-absent in male cells. Raw counts; "
+        "no test is run. Full table: `results/xist_by_donor.csv`.\n"
+    )
+    xist = np.asarray(adata[:, "XIST"].X.todense()).ravel()
+    per_cell = pd.DataFrame(
+        {
+            DONOR_COL: obs[DONOR_COL].to_numpy(),
+            CONDITION_COL: obs[CONDITION_COL].to_numpy(),
+            "xist": xist,
+            "total": row_sums,
+        }
+    )
+    g = per_cell.groupby([DONOR_COL, CONDITION_COL])
+    xist_tab = pd.DataFrame(
+        {
+            "n_cells": g.size(),
+            "frac_cells_xist_gt0": g["xist"].apply(lambda s: (s > 0).mean()),
+            "mean_xist_count": g["xist"].mean(),
+            "xist_per_10k_counts": g["xist"].sum() / g["total"].sum() * 1e4,
+        }
+    ).reset_index()
+    xist_tab.to_csv(RESULTS / "xist_by_donor.csv", index=False)
+    out.append(block(xist_tab.to_string(index=False, float_format="%.4f")))
 
     (RESULTS / "inspection.md").write_text("\n".join(out))
     print("\n".join(out))

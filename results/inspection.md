@@ -126,3 +126,29 @@ sex column in obs          none
 sex-linked genes in var    ['XIST']
 sex-linked genes not in var ['RPS4Y1', 'DDX3Y', 'UTY', 'KDM5D', 'EIF1AY']
 ```
+
+There is no donor sex column, and the Y-linked genes checked (RPS4Y1, DDX3Y, UTY, KDM5D, EIF1AY) are absent from the gene set in this file. Whether they were removed upstream or were never detected cannot be determined from the file.
+
+## XIST per donor (descriptive, all cell types)
+
+XIST is expressed from the inactive X chromosome, so it is normally detected in female cells and near-absent in male cells. Raw counts; no test is run. Full table: `results/xist_by_donor.csv`.
+
+```
+   replicate label  n_cells  frac_cells_xist_gt0  mean_xist_count  xist_per_10k_counts
+ patient_101  ctrl      858               0.0618           0.0723               0.4301
+ patient_101  stim     1166               0.0523           0.0583               0.3248
+patient_1015  ctrl     2738               0.0537           0.0606               0.3839
+patient_1015  stim     2352               0.0553           0.0595               0.3376
+patient_1016  ctrl     1723               0.0522           0.0534               0.4066
+patient_1016  stim     1635               0.0379           0.0391               0.2802
+patient_1039  ctrl      461               0.0651           0.0759               0.4201
+patient_1039  stim      641               0.0499           0.0530               0.2774
+ patient_107  ctrl      517               0.0522           0.0542               0.3149
+ patient_107  stim      525               0.0552           0.0571               0.3152
+patient_1244  ctrl     1879               0.0506           0.0559               0.3598
+patient_1244  stim     1464               0.0499           0.0533               0.3267
+patient_1256  ctrl     2108               0.0531           0.0550               0.3691
+patient_1256  stim     2026               0.0573           0.0597               0.3750
+patient_1488  ctrl     2031               0.0433           0.0478               0.3499
+patient_1488  stim     2549               0.0534           0.0569               0.3848
+```
