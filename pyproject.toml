@@ -1,0 +1,25 @@
+[project]
+name = "scdenull"
+version = "0.1.0"
+description = "Replication of the null-split analysis in Squair et al. 2021 on the Kang et al. 2018 PBMC dataset"
+readme = "README.md"
+authors = [
+    { name = "Emilio Urbina", email = "179515707+emiliourbinaar@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "anndata>=0.13.4",
+    "numpy>=2.5.4",
+    "pandas>=3.1.1",
+    "scanpy>=1.12.5",
+    "scipy>=1.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Downloaded data (fetched and cached by scdenull.load, never committed)
+data/
+
+# Local tool state
+.claude/
+.pytest_cache/
