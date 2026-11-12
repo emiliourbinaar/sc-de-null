@@ -31,3 +31,10 @@ added as new dated notes, never by editing old entries.
   of cells with XIST > 0, mean XIST count, XIST per 10k counts) and re-ran
   `python -m scdenull.inspect_data`. Output: `results/xist_by_donor.csv` and a
   new section in `results/inspection.md`. Descriptive only; no test.
+- Added `python -m scdenull.gene_filters`: counts genes kept under six candidate
+  gene-universe filters on control CD4 T cells and control CD14+ monocytes.
+  Output: `results/gene_filter_candidates.csv`. Gene counts only; no test.
+- Added pydeseq2 to the environment (pinned in `uv.lock`) so `PREREG.md` can
+  name exact versions and arguments. Function signatures were read; pydeseq2
+  has not been run on any data.
+- Drafted `PREREG.md` for Emilio to edit and commit. Still no DE test run.

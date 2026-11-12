@@ -10,13 +10,16 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 
-from scdenull.load import DATA_PATH, REPO_ROOT, URL, load_kang, sha256
-
-# Column names found by looking at the object (2026-11-12), not assumed.
-DONOR_COL = "replicate"
-CONDITION_COL = "label"
-CELLTYPE_COL = "cell_type"
-CONTROL_LEVEL = "ctrl"
+from scdenull.load import (
+    CELLTYPE_COL,
+    CONDITION_COL,
+    DATA_PATH,
+    DONOR_COL,
+    REPO_ROOT,
+    URL,
+    load_kang,
+    sha256,
+)
 
 SEX_GENES = ["XIST", "RPS4Y1", "DDX3Y", "UTY", "KDM5D", "EIF1AY"]
 RESULTS = REPO_ROOT / "results"

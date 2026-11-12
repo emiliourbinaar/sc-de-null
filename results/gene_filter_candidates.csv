@@ -1,0 +1,13 @@
+cell_type,n_control_cells,n_genes_in_file,rule,n_genes_kept,xist_kept
+CD4 T cells,5560,15706,detected in >= 10 cells,10044,True
+CD4 T cells,5560,15706,detected in >= 1% of cells,6196,True
+CD4 T cells,5560,15706,detected in >= 5% of cells,2260,False
+CD4 T cells,5560,15706,detected in >= 10% of cells,1123,False
+CD4 T cells,5560,15706,pseudobulk total >= 10 summed over donors,10156,True
+CD4 T cells,5560,15706,pseudobulk count >= 10 in every donor,2104,False
+CD14+ Monocytes,2932,15706,detected in >= 10 cells,8903,True
+CD14+ Monocytes,2932,15706,detected in >= 1% of cells,6484,True
+CD14+ Monocytes,2932,15706,detected in >= 5% of cells,2774,True
+CD14+ Monocytes,2932,15706,detected in >= 10% of cells,1628,False
+CD14+ Monocytes,2932,15706,pseudobulk total >= 10 summed over donors,8987,True
+CD14+ Monocytes,2932,15706,pseudobulk count >= 10 in every donor,2198,True

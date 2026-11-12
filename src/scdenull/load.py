@@ -17,6 +17,12 @@ URL = "https://ndownloader.figshare.com/files/34464122"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = REPO_ROOT / "data" / "kang_2018.h5ad"
 
+# Column names found by looking at the object (results/inspection.md), not assumed.
+DONOR_COL = "replicate"
+CONDITION_COL = "label"
+CELLTYPE_COL = "cell_type"
+CONTROL_LEVEL = "ctrl"
+
 # Recorded from the first download on 2026-11-12 (see LOG.md).
 EXPECTED_SHA256: str | None = (
     "e6a5adac64dcdeb36eaba27db49b63e0c64bb0ed4a64c6705971506b41c39830"
