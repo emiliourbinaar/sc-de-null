@@ -1,8 +1,9 @@
 """Count genes kept by candidate gene-universe filters. Runs no statistical test.
 
-Every rule is evaluated once on all control cells of one cell type (raw counts).
-The rule chosen in PREREG.md fixes the gene list used at every subsampling level
-and in both arms.
+Every rule is evaluated once on all cells of one population (raw counts). The
+rule chosen in PREREG.md fixes the gene list used at every subsampling level and
+in both arms. The null analyses use control cells only; the positive control
+uses the same rule re-evaluated on ctrl + stim cells.
 
 Usage: uv run python -m scdenull.gene_filters
 Writes results/gene_filter_candidates.csv.
@@ -22,13 +23,20 @@ from scdenull.load import (
     load_kang,
 )
 
-CELL_TYPES = ["CD4 T cells", "CD14+ Monocytes"]
+# (cell type, conditions included)
+POPULATIONS = [
+    ("CD4 T cells", [CONTROL_LEVEL]),
+    ("CD14+ Monocytes", [CONTROL_LEVEL]),
+    ("CD4 T cells", [CONTROL_LEVEL, "stim"]),
+]
 
 
 def candidate_masks(counts, donors: np.ndarray) -> dict[str, np.ndarray]:
     """Boolean keep-mask over genes for each candidate rule.
 
     counts: cells x genes sparse matrix of raw counts; donors: donor id per cell.
+    Pseudobulk rules sum over all the cells given for a donor (when two
+    conditions are included, a donor's cells from both are pooled).
     """
     n_cells = counts.shape[0]
     n_detected = np.asarray((counts > 0).sum(axis=0)).ravel()
@@ -48,8 +56,8 @@ def candidate_masks(counts, donors: np.ndarray) -> dict[str, np.ndarray]:
 def main() -> None:
     adata = load_kang()
     rows = []
-    for cell_type in CELL_TYPES:
-        keep = (adata.obs[CONDITION_COL] == CONTROL_LEVEL) & (
+    for cell_type, conditions in POPULATIONS:
+        keep = adata.obs[CONDITION_COL].isin(conditions) & (
             adata.obs[CELLTYPE_COL] == cell_type
         )
         sub = adata[keep.to_numpy()]
@@ -59,7 +67,8 @@ def main() -> None:
             rows.append(
                 {
                     "cell_type": cell_type,
-                    "n_control_cells": sub.n_obs,
+                    "conditions": "+".join(conditions),
+                    "n_cells": sub.n_obs,
                     "n_genes_in_file": sub.n_vars,
                     "rule": rule,
                     "n_genes_kept": int(mask.sum()),

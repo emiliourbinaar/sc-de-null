@@ -38,3 +38,24 @@ added as new dated notes, never by editing old entries.
   name exact versions and arguments. Function signatures were read; pydeseq2
   has not been run on any data.
 - Drafted `PREREG.md` for Emilio to edit and commit. Still no DE test run.
+- Prereg review round (Emilio): analysis parameters accepted as fixed; positive
+  control replaced by a matched 4-vs-4 design (group A ctrl vs group B stim,
+  per split) with the paired 8-donor analysis kept as descriptive; its gene
+  universe is the chosen rule re-evaluated on ctrl + stim CD4 T cells.
+- Extended `python -m scdenull.gene_filters` to count genes under the same six
+  candidate rules on ctrl + stim CD4 T cells and re-ran it. The CSV gained a
+  `conditions` column and `n_control_cells` was renamed `n_cells`; the
+  previously written counts are unchanged. Gene counts only; no test.
+
+## 2026-11-14
+
+- Emilio supplied the text for every open item in `PREREG.md` (gene filter
+  rule, seed, sex-linked genes, predictions, failure criteria, disclosures,
+  limitations); it was inserted as given and the draft status block removed.
+  The gene-universe sizes quoted in the file (null, positive control, CD14+
+  monocytes) are read from `results/gene_filter_candidates.csv`.
+- Review fixes to `PREREG.md` requested by Emilio: an ordered precedence for the
+  verdicts in section 7, the exact XIST range in section 5, a note that the
+  paired positive control has no registered prediction, a run-effect caveat in
+  3.8, and a more specific AI disclosure in section 8.
+- `PREREG.md` is not yet committed. Still no DE test run.
