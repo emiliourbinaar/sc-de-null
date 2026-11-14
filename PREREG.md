@@ -362,3 +362,21 @@ undefined. The level term is now the integer 180 for the 180 level and
 the integer 0 for the "all" level. Reason: specification gap found
 during implementation. Made before any DE test or shuffle run on real
 data; no result had been seen.
+
+### 2026-11-14: implementation clarifications before any real-data run
+
+Three points sections 3.5 and 3.6 did not spell out. All were settled
+after synthetic-data tests and before any DE test on real data; no
+result had been seen.
+1. Cell-level arm: normalisation is computed in float64 (the file
+   stores float32), to avoid rounding-induced ties.
+2. Cell-level arm: a gene with the same value in every cell of a run is
+   counted as "without a p-value". Significance calls are unchanged.
+3. Pseudobulk arm: the BH correction is applied over the whole gene
+   universe, with a missing p-value entering as 1, so both arms are
+   corrected over the same gene list as 3.6 intends. pydeseq2's own
+   adjusted p-values (BH over genes with a p-value only) are kept as an
+   additional column and reported as a sensitivity check.
+Also noted: the dev-only package tdd-guard-pytest 0.1.2 was added to
+uv.lock after the pre-registration commit. No analysis package version
+changed.
