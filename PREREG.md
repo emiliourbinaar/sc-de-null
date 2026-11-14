@@ -354,4 +354,11 @@ and the verdict is the first that matches.
 
 ## Amendments
 
-None.
+### 2026-11-14: shuffle seed for the "all" level
+
+Section 3.7 seeds each shuffle run from [SEED, level, split_id], but the
+"all" level is not an integer, so the seed for those 35 runs was
+undefined. The level term is now the integer 180 for the 180 level and
+the integer 0 for the "all" level. Reason: specification gap found
+during implementation. Made before any DE test or shuffle run on real
+data; no result had been seen.
