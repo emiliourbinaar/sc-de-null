@@ -59,3 +59,13 @@ added as new dated notes, never by editing old entries.
   paired positive control has no registered prediction, a run-effect caveat in
   3.8, and a more specific AI disclosure in section 8.
 - `PREREG.md` is not yet committed. Still no DE test run.
+- `PREREG.md` was committed by Emilio at `659be78` ("Pre-registration before any
+  DE run", 2026-11-14 10:45 -0600). The commit contains only that file. No DE
+  test had been run at that point.
+- Step 4, written test-first: `splits.py` (the 35 donor splits of PREREG 3.3),
+  `subsample.py` (nested per-donor subsampling of 3.4, seed 20261114) and
+  `pseudobulk.py` (raw counts summed per donor, 3.6 step 1), with tests in
+  `tests/`. `uv run python -m pytest`: 24 passed. One test loads the real
+  control CD4 T cells and checks only that the per-donor sums are integers and
+  add up to the raw column sums. No DE function exists yet and no DE test has
+  been run on any data, real or synthetic.
