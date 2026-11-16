@@ -380,3 +380,18 @@ result had been seen.
 Also noted: the dev-only package tdd-guard-pytest 0.1.2 was added to
 uv.lock after the pre-registration commit. No analysis package version
 changed.
+
+### 2026-11-16: exploratory per-gene analysis (post hoc)
+
+Added after seeing the null results (results/null_summary.csv at the
+commit recorded in LOG.md). The primary runs did not store per-gene
+output. They are rerun once with identical settings and seeds, storing
+per-gene results; the run counts must match the first run exactly, and
+any mismatch is reported. Using the stored results, an exploratory
+analysis describes which genes are called in the pseudobulk arm at 180
+and "all", in how many splits, and which donors drive them. Hypothesis
+recorded before looking: discoveries come from genes that differ in two
+or more donors, which the Cook's filter does not remove. This analysis
+is exploratory, was not pre-registered, and does not change the
+section 7 verdict. Per-gene output is also stored for the positive
+control from its first run.
