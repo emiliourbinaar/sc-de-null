@@ -69,3 +69,42 @@ added as new dated notes, never by editing old entries.
   control CD4 T cells and checks only that the per-donor sums are integers and
   add up to the raw column sums. No DE function exists yet and no DE test has
   been run on any data, real or synthetic.
+- Prereg amendment committed by Emilio at `5e3540c` ("Amendment in prereg:
+  shuffle seed for the "all" level"): the level term of the shuffle seed is
+  the integer 180 at the 180 level and 0 at the "all" level. Made before any DE
+  test or shuffle run on real data.
+- Step 5, written test-first with tdd-guard on: `shuffle.py` (shuffle-control
+  labels, seed terms of the amendment) and `de.py` (`cell_level` as PREREG 3.5,
+  `pseudobulk_de` as 3.6, `welch_logcpm` as the 3.6 fallback). Every DE call so
+  far used synthetic counts generated inside `tests/test_de.py`. No DE test has
+  been run on real data. `uv run python -m pytest`: 43 passed.
+- Added the dev-only package `tdd-guard-pytest` 0.1.2 so the tdd-guard hook can
+  read pytest results. `uv.lock` changed after the prereg commit by this one
+  added package; no analysis package version changed.
+- Implementation choices made in Step 5, before any real-data DE run, that
+  PREREG 3.5/3.6 do not spell out:
+  1. The cell-level arm normalises in float64 (the file stores counts as
+     float32). In float32, rounding of normalised values creates and breaks
+     ties between cells and moves some rank-based p-values in the third digit.
+  2. Cell-level arm: a gene with the same value in every cell of a run has no
+     defined rank statistic. scanpy reports p = 1 for it and keeps it in the BH
+     correction; the results table marks it as "no p-value". Significance calls
+     are scanpy's, unchanged.
+  3. Pseudobulk arm: pydeseq2 applies BH over the genes that have a p-value
+     (genes without one are left out of the correction, then counted as tested
+     and not significant). The Welch fallback applies BH over the whole
+     universe, a missing p-value entering as 1.
+
+## 2026-11-16
+
+- Prereg amendment committed by Emilio at `b259a4b` ("Amendment: implementation
+  clarifications before any real-data run"): float64 normalisation in the
+  cell-level arm; constant genes counted as without a p-value; pseudobulk BH
+  over the whole gene universe with a missing p-value entering as 1, pydeseq2's
+  own adjusted p-values kept as an extra column; and the note on
+  `tdd-guard-pytest`.
+- Gate C accepted with one change, implemented test-first: `pseudobulk_de` now
+  reports BH over the whole universe as the primary adjusted p-value and keeps
+  pydeseq2's own (`padj_native`, `n_significant_native`) as a sensitivity
+  column. This replaces item 3 of the Step 5 implementation choices above.
+  Synthetic data only; no DE test has been run on real data.
