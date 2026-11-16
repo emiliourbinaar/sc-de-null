@@ -50,6 +50,28 @@ def test_one_row_per_run_with_the_registered_columns(data, table):
         assert row.balanced == (row.level != "all")
 
 
+def test_per_gene_table_of_every_completed_run_is_handed_over(data):
+    """Per-gene storage (PREREG amendment 2026-11-16): the loop passes each
+    run's row and per-gene table to on_result; the rows themselves are the same
+    as without it."""
+    universe = data.genes[:50]
+    seen = []
+    rows = list(
+        null_runs(
+            data.counts, data.barcodes, data.donors, data.genes,
+            universe=universe, levels=["all"], shuffle_levels=["all"],
+            on_result=lambda row, table: seen.append((row, table)),
+        )
+    )
+    assert len(seen) == len(rows) == 9  # 3 splits x (2 arms + shuffle)
+    for (row, table), expected in zip(seen, rows):
+        assert row == expected
+        assert list(table.index) == universe
+        assert {"pvalue", "padj", "direction"} <= set(table.columns)
+        assert (table["padj"] < 0.05).sum() == row["n_significant"]
+        assert table["pvalue"].isna().sum() == row["n_no_pvalue"]
+
+
 def test_a_failing_run_is_recorded_and_stops_the_loop(data, monkeypatch):
     """No retry and no later runs: the failure is the last row."""
     import scdenull.run_null as run_null
@@ -139,6 +161,28 @@ def test_results_file_reads_back_unchanged(table, tmp_path):
     for column in ["analysis", "arm", "split_id", "n_significant", "n_no_pvalue", "status"]:
         assert list(read_back[column]) == list(table[column]), column
     assert list(read_back["level"].astype(str)) == list(table["level"])
+
+
+def test_rerun_is_compared_with_the_first_run_run_by_run(table):
+    """PREREG amendment 2026-11-16: the rerun's counts must equal the first
+    run's exactly. A changed count and a missing run are both reported."""
+    from scdenull.run_null import compare_runs
+
+    same = compare_runs(table, table.copy())
+    assert len(same) == len(table) and same["all_counts_match"].all()
+    assert {"n_significant_first", "n_significant_rerun"} <= set(same.columns)
+
+    changed = table.copy()
+    row = changed.index[(changed["arm"] == "pseudobulk") & (changed["split_id"] == 2)][0]
+    changed.loc[row, "n_no_pvalue"] += 1
+    missing = changed.drop(index=changed.index[-1])
+    compared = compare_runs(table, missing)
+
+    assert len(compared) == len(table)  # the missing run is still listed
+    differing = compared[~compared["all_counts_match"]]
+    assert len(differing) == 2
+    assert list(differing["split_id"]) == [2, table["split_id"].iloc[-1]]
+    assert pd.isna(differing["n_significant_rerun"].iloc[1])
 
 
 def test_gene_universe_is_the_one_percent_rule_of_prereg_3_2():

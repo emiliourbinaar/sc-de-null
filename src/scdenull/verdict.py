@@ -73,10 +73,13 @@ def verdict(table: pd.DataFrame, matched_recovery_180: float | None = None) -> V
 
 def _step_5_and_6(decide, recovery: float | None, median_180: float) -> Verdict:
     if recovery is None:
-        return decide(5, True,
-                      "pseudobulk median recovery in the matched positive control at 180 is "
-                      "not available yet (positive control not run); steps 1-4 did not match",
-                      "Pending")
+        # Nothing matched: step 5 cannot be evaluated, so there is no verdict yet.
+        pending = decide(5, True,
+                         "pseudobulk median recovery in the matched positive control at 180 is "
+                         "not available yet (positive control not run); steps 1-4 did not match",
+                         "Pending")
+        pending.lines[-1] = pending.lines[-1].removesuffix("MATCHED") + "pending"
+        return pending
     replicated = "Replicated" if median_180 >= 10 else "Replicated, small magnitude"
     return decide(
         5, recovery < 0.50,

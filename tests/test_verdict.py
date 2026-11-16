@@ -44,6 +44,14 @@ def test_no_verdict_from_an_incomplete_or_failed_table():
         verdict(failed_run)
 
 
+def test_missing_positive_control_is_printed_as_pending_not_as_matched():
+    """Step 5 cannot be evaluated without the positive control: nothing matched."""
+    result = verdict(results(counts(28), counts(7), counts(5)), matched_recovery_180=None)
+    assert (result.step, result.label) == (5, "Pending")
+    assert result.lines[-1].startswith("Step 5: ") and result.lines[-1].endswith("-> pending")
+    assert not any("MATCHED" in line for line in result.lines)
+
+
 @pytest.mark.parametrize(
     "case, table, recovery, step, label",
     [

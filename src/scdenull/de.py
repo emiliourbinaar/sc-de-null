@@ -19,7 +19,7 @@ ALPHA = 0.05
 
 @dataclass(frozen=True)
 class DEResult:
-    table: pd.DataFrame  # one row per universe gene: pvalue, padj
+    table: pd.DataFrame  # one row per universe gene: pvalue, padj, direction
     n_tested: int  # size of the gene universe
     n_significant: int  # padj < ALPHA
     n_no_pvalue: int  # tested, counted as not significant
@@ -92,7 +92,17 @@ def cell_level(
     lowest = adata.X.min(axis=0).toarray().ravel()
     constant = highest == lowest
     table.loc[constant, ["pvalue", "padj"]] = np.nan
+    # Sign of scanpy's rank-sum z-score: positive means higher ranks in A.
+    table["direction"] = _direction(ranked["scores"].to_numpy(), table["pvalue"].to_numpy())
     return _result(table)
+
+
+def _direction(statistic: np.ndarray, pvalue: np.ndarray) -> np.ndarray:
+    """"A" or "B": the group the test statistic favours (A minus B). Empty for a
+    gene without a p-value or with a statistic of exactly zero."""
+    direction = np.where(statistic > 0, "A", np.where(statistic < 0, "B", ""))
+    direction[np.isnan(pvalue)] = ""
+    return direction
 
 
 def welch_logcpm(
@@ -150,6 +160,8 @@ def pseudobulk_de(donor_counts: pd.DataFrame, donor_group: pd.Series) -> DEResul
             "pvalue": pvalue,
             "padj": _bh_over_universe(pvalue),
             "padj_native": results["padj"].to_numpy(),
+            # Sign of the Wald statistic of the contrast A vs B.
+            "direction": _direction(results["stat"].to_numpy(), pvalue),
         },
         index=donor_counts.columns,
     )

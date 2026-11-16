@@ -307,6 +307,29 @@ def test_welch_fallback_equals_the_formula_by_hand():
     np.testing.assert_allclose(sorted(result.table["padj"]), expected, rtol=1e-9)
 
 
+@pytest.mark.parametrize("arm", ["cell_level", "pseudobulk"])
+def test_direction_names_the_group_with_the_higher_expression(arm):
+    """Per-gene output stores a direction: "A" or "B", the group the test
+    statistic favours; empty for a gene without a p-value. Genes 0-9 are planted
+    higher in B; flipping the labels must flip every direction."""
+    data = make_counts(seed=0, donor_sd=0.2, planted=tuple(range(10)))
+    dense = data.counts.toarray()
+    dense[:, 100] = 0
+    data.counts = sp.csr_matrix(dense)
+    direction = run_arm(arm, data).table["direction"]
+
+    assert (direction[data.genes[:10]] == "B").all()
+    assert direction["gene100"] == ""
+    assert set(direction) <= {"A", "B", ""}
+
+    data.groups = np.where(data.groups == "A", "B", "A")
+    data.donor_group = data.donor_group.map({"A": "B", "B": "A"})
+    flipped = run_arm(arm, data).table["direction"]
+    assert (flipped[data.genes[:10]] == "A").all()
+    opposite = direction.map({"A": "B", "B": "A", "": ""})
+    assert (flipped == opposite).all()
+
+
 def test_pseudobulk_recovers_a_planted_group_effect():
     data = make_counts(seed=0, donor_sd=0.2, planted=PLANTED)
     universe = data.genes[:250]

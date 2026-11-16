@@ -7,7 +7,7 @@ import platform
 import subprocess
 import warnings
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from importlib.metadata import version
@@ -25,7 +25,9 @@ from scdenull.load import (
     DONOR_COL,
     REPO_ROOT,
     load_kang,
+    sha256,
 )
+from scdenull.per_gene import per_gene_writer
 from scdenull.pseudobulk import pseudobulk
 from scdenull.shuffle import shuffled_groups
 from scdenull.splits import enumerate_splits
@@ -34,7 +36,10 @@ from scdenull.subsample import ALL, BALANCED_LEVELS, subsample
 LEVELS = (*BALANCED_LEVELS, ALL)  # PREREG 3.4
 SHUFFLE_LEVELS = (180, ALL)  # PREREG 3.7
 REGISTERED_SIZES = (5560, 6196)  # control CD4 T cells, universe genes (PREREG 3.2)
-RUNS_PATH = REPO_ROOT / "results" / "null_runs.csv"
+RUNS_PATH = REPO_ROOT / "results" / "null_runs.csv"  # first run, 2026-11-16; never rewritten
+RERUN_PATH = REPO_ROOT / "results" / "null_runs_rerun.csv"
+PER_GENE_PATH = REPO_ROOT / "results" / "per_gene" / "null_rerun.csv.gz"
+COMPARISON_PATH = REPO_ROOT / "results" / "rerun_comparison.csv"
 LOG_PATH = REPO_ROOT / "LOG.md"
 
 COLUMNS = [
@@ -113,9 +118,16 @@ def append_log(lines: Sequence[str]) -> None:
 
 
 def main() -> None:
-    """Every primary null run and shuffle run on the real data, once."""
-    if RUNS_PATH.exists():
-        raise SystemExit(f"{RUNS_PATH} already exists: each real run happens once.")
+    """Every primary null run and shuffle run on the real data, storing per-gene
+    results, then the run-by-run comparison with the first run.
+
+    The first run (2026-11-16, results/null_runs.csv) did not store per-gene
+    output and is kept as it is. This is the rerun of the 2026-11-16 amendment:
+    same settings and seeds, written to new files, once.
+    """
+    for path in (RERUN_PATH, PER_GENE_PATH):
+        if path.exists():
+            raise SystemExit(f"{path} already exists: each real run happens once.")
     inputs = load_null_inputs()
     sizes = (inputs.counts.shape[0], len(inputs.universe))
     if sizes != REGISTERED_SIZES:
@@ -125,7 +137,8 @@ def main() -> None:
         return datetime.now().astimezone().isoformat(timespec="seconds")
 
     append_log([
-        f"{now()}: started `python -m scdenull.run_null` (PREREG 3.3-3.7): levels "
+        f"{now()}: started `python -m scdenull.run_null`, the rerun with per-gene storage "
+        f"(PREREG 3.3-3.7 and the 2026-11-16 amendment): levels "
         f"{list(LEVELS)}, shuffle at {list(SHUFFLE_LEVELS)}, {sizes[0]} cells, "
         f"{sizes[1]} universe genes.",
         *environment_lines(),
@@ -137,23 +150,39 @@ def main() -> None:
                   row["n_significant"], row["status"], flush=True)
             yield row
 
-    runs = null_runs(inputs.counts, inputs.barcodes, inputs.donors, inputs.genes,
-                     inputs.universe, LEVELS, SHUFFLE_LEVELS)
     outcome = "finished"
+    PER_GENE_PATH.parent.mkdir(exist_ok=True)
     try:
-        write_runs(reported(runs), RUNS_PATH)
+        with per_gene_writer(PER_GENE_PATH) as store:
+            runs = null_runs(inputs.counts, inputs.barcodes, inputs.donors, inputs.genes,
+                             inputs.universe, LEVELS, SHUFFLE_LEVELS, on_result=store)
+            write_runs(reported(runs), RERUN_PATH)
     except BaseException as error:  # also Ctrl-C: the log must say the run stopped
         outcome = f"INTERRUPTED by {type(error).__name__}: {error}"
         raise
     finally:
-        with open(RUNS_PATH, newline="") as handle:
+        with open(RERUN_PATH, newline="") as handle:
             written = list(csv.DictReader(handle))
         append_log([
-            f"{now()}: {outcome}. Results: `results/null_runs.csv`.",
+            f"{now()}: {outcome}. Results: `results/null_runs_rerun.csv`; per-gene results: "
+            f"`results/per_gene/null_rerun.csv.gz` (SHA-256 {sha256(PER_GENE_PATH)}).",
             *describe_runs(written),
         ])
     if any(row["status"] != "ok" for row in written):
         raise SystemExit("a run failed; see LOG.md. Nothing was retried.")
+
+    comparison = compare_runs(pd.read_csv(RUNS_PATH), pd.read_csv(RERUN_PATH))
+    comparison.to_csv(COMPARISON_PATH, index=False)
+    n_same = int(comparison["all_counts_match"].sum())
+    line = (
+        f"Rerun compared run by run with the first run (`results/null_runs.csv`): "
+        f"{n_same} of {len(comparison)} runs are identical in every column "
+        f"(`results/rerun_comparison.csv`)."
+    )
+    append_log([f"{now()}: {line}"])
+    print(line)
+    if n_same != len(comparison):
+        raise SystemExit("the rerun differs from the first run; see results/rerun_comparison.csv.")
 
 
 def describe_runs(rows: Sequence[dict]) -> list[str]:
@@ -171,6 +200,28 @@ def describe_runs(rows: Sequence[dict]) -> list[str]:
     for message, n_runs in messages.items():
         lines.append(f"{n_runs} runs: {message}")
     return lines
+
+
+def compare_runs(first: pd.DataFrame, rerun: pd.DataFrame) -> pd.DataFrame:
+    """One row per run, with every column of the first run and of the rerun side
+    by side and all_counts_match: True only if the run exists in both tables and
+    every column is equal (PREREG amendment 2026-11-16)."""
+    keys = ["analysis", "arm", "level", "split_id"]
+    values = [column for column in COLUMNS if column not in keys]
+
+    def prepared(table: pd.DataFrame) -> pd.DataFrame:
+        return table[COLUMNS].assign(level=table["level"].astype(str))
+
+    merged = prepared(first).assign(order=range(len(first))).merge(
+        prepared(rerun), on=keys, how="outer", suffixes=("_first", "_rerun")
+    )
+    merged = merged.sort_values("order", na_position="last").drop(columns="order")
+    match = pd.Series(True, index=merged.index)
+    for column in values:
+        a, b = merged[f"{column}_first"], merged[f"{column}_rerun"]
+        match &= (a == b) | (a.isna() & b.isna())
+    merged["all_counts_match"] = match
+    return merged.reset_index(drop=True)
 
 
 def write_runs(rows: Iterator[dict], path: Path) -> list[dict]:
@@ -198,13 +249,15 @@ def null_runs(
     universe: Sequence[str],
     levels: Sequence[int | str],
     shuffle_levels: Sequence[int | str],
+    on_result: Callable[[dict, pd.DataFrame], None] | None = None,
 ) -> Iterator[dict]:
     """Yield one result row per run.
 
     counts: cells x genes raw counts of the cells under study (all genes);
     barcodes, donors: per cell. For every level the cells are subsampled once
     and reused for all splits and both arms. At the levels in shuffle_levels the
-    cell-level arm is also run on labels shuffled across cells.
+    cell-level arm is also run on labels shuffled across cells. on_result, if
+    given, receives each completed run's row and its per-gene table.
     """
     counts = sp.csr_matrix(counts)
     barcodes, donors = np.asarray(barcodes), np.asarray(donors)
@@ -257,6 +310,8 @@ def null_runs(
             row["n_significant"] = result.n_significant
             row["n_no_pvalue"] = result.n_no_pvalue
             row["n_significant_native"] = result.n_significant_native
+            if on_result is not None:
+                on_result(row, result.table)
             return row
 
         planned = []
