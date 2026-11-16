@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import csv
+import gzip
+import hashlib
 import platform
 import subprocess
 import warnings
@@ -25,7 +27,6 @@ from scdenull.load import (
     DONOR_COL,
     REPO_ROOT,
     load_kang,
-    sha256,
 )
 from scdenull.per_gene import per_gene_writer
 from scdenull.pseudobulk import pseudobulk
@@ -36,10 +37,9 @@ from scdenull.subsample import ALL, BALANCED_LEVELS, subsample
 LEVELS = (*BALANCED_LEVELS, ALL)  # PREREG 3.4
 SHUFFLE_LEVELS = (180, ALL)  # PREREG 3.7
 REGISTERED_SIZES = (5560, 6196)  # control CD4 T cells, universe genes (PREREG 3.2)
-RUNS_PATH = REPO_ROOT / "results" / "null_runs.csv"  # first run, 2026-11-16; never rewritten
-RERUN_PATH = REPO_ROOT / "results" / "null_runs_rerun.csv"
-PER_GENE_PATH = REPO_ROOT / "results" / "per_gene" / "null_rerun.csv.gz"
-COMPARISON_PATH = REPO_ROOT / "results" / "rerun_comparison.csv"
+RESULTS = REPO_ROOT / "results"
+RUNS_PATH = RESULTS / "null_runs.csv"  # first run, 2026-11-16; never rewritten
+PER_GENE_PATH = RESULTS / "per_gene" / "null_rerun.csv.gz"
 LOG_PATH = REPO_ROOT / "LOG.md"
 
 COLUMNS = [
@@ -111,78 +111,94 @@ def environment_lines() -> list[str]:
     ]
 
 
-def append_log(lines: Sequence[str]) -> None:
-    """Append one bullet (first line) with indented continuation lines to LOG.md."""
-    with open(LOG_PATH, "a") as handle:
+def append_log(lines: Sequence[str], path: Path = LOG_PATH) -> None:
+    """Append one bullet (first line) with indented continuation lines to the log."""
+    with open(path, "a") as handle:
         handle.write("- " + "\n  ".join(lines) + "\n")
 
 
-def main() -> None:
-    """Every primary null run and shuffle run on the real data, storing per-gene
-    results, then the run-by-run comparison with the first run.
+def logged_run(
+    title: str,
+    runs_path: Path,
+    per_gene_path: Path,
+    log_path: Path,
+    run: Callable[[], object],
+    details: Sequence[str] = (),
+) -> None:
+    """Make one set of real runs, once, with its start and end written to the log.
 
-    The first run (2026-11-16, results/null_runs.csv) did not store per-gene
-    output and is kept as it is. This is the rerun of the 2026-11-16 amendment:
-    same settings and seeds, written to new files, once.
+    run() must write runs_path (one row per run) and per_gene_path. Both must be
+    new: each real run happens once. A failed run ends the program.
     """
-    for path in (RERUN_PATH, PER_GENE_PATH):
+    for path in (runs_path, per_gene_path):
         if path.exists():
             raise SystemExit(f"{path} already exists: each real run happens once.")
-    inputs = load_null_inputs()
-    sizes = (inputs.counts.shape[0], len(inputs.universe))
-    if sizes != REGISTERED_SIZES:
-        raise SystemExit(f"cells and universe genes are {sizes}, registered {REGISTERED_SIZES}")
 
     def now() -> str:
         return datetime.now().astimezone().isoformat(timespec="seconds")
 
-    append_log([
-        f"{now()}: started `python -m scdenull.run_null`, the rerun with per-gene storage "
-        f"(PREREG 3.3-3.7 and the 2026-11-16 amendment): levels "
-        f"{list(LEVELS)}, shuffle at {list(SHUFFLE_LEVELS)}, {sizes[0]} cells, "
-        f"{sizes[1]} universe genes.",
-        *environment_lines(),
-    ])
-
-    def reported(rows: Iterator[dict]) -> Iterator[dict]:
-        for n, row in enumerate(rows, start=1):
-            print(n, row["analysis"], row["arm"], row["level"], row["split_id"],
-                  row["n_significant"], row["status"], flush=True)
-            yield row
-
+    append_log([f"{now()}: started {title}.", *details, *environment_lines()], log_path)
+    per_gene_path.parent.mkdir(parents=True, exist_ok=True)
     outcome = "finished"
-    PER_GENE_PATH.parent.mkdir(exist_ok=True)
     try:
-        with per_gene_writer(PER_GENE_PATH) as store:
-            runs = null_runs(inputs.counts, inputs.barcodes, inputs.donors, inputs.genes,
-                             inputs.universe, LEVELS, SHUFFLE_LEVELS, on_result=store)
-            write_runs(reported(runs), RERUN_PATH)
+        run()
     except BaseException as error:  # also Ctrl-C: the log must say the run stopped
         outcome = f"INTERRUPTED by {type(error).__name__}: {error}"
         raise
     finally:
-        with open(RERUN_PATH, newline="") as handle:
-            written = list(csv.DictReader(handle))
+        written = []
+        if runs_path.exists():
+            with open(runs_path, newline="") as handle:
+                written = list(csv.DictReader(handle))
+        with gzip.open(per_gene_path, "rb") as handle:
+            content_hash = hashlib.file_digest(handle, "sha256").hexdigest()
         append_log([
-            f"{now()}: {outcome}. Results: `results/null_runs_rerun.csv`; per-gene results: "
-            f"`results/per_gene/null_rerun.csv.gz` (SHA-256 {sha256(PER_GENE_PATH)}).",
+            f"{now()}: {outcome}. Results: `{runs_path.name}`; per-gene results: "
+            f"`per_gene/{per_gene_path.name}` (SHA-256 of the uncompressed content "
+            f"{content_hash}).",
             *describe_runs(written),
-        ])
+        ], log_path)
     if any(row["status"] != "ok" for row in written):
-        raise SystemExit("a run failed; see LOG.md. Nothing was retried.")
+        raise SystemExit("a run failed; see the log. Nothing was retried.")
 
-    comparison = compare_runs(pd.read_csv(RUNS_PATH), pd.read_csv(RERUN_PATH))
-    comparison.to_csv(COMPARISON_PATH, index=False)
-    n_same = int(comparison["all_counts_match"].sum())
-    line = (
-        f"Rerun compared run by run with the first run (`results/null_runs.csv`): "
-        f"{n_same} of {len(comparison)} runs are identical in every column "
-        f"(`results/rerun_comparison.csv`)."
+
+def write_null_analysis(
+    inputs: NullInputs,
+    runs_path: Path,
+    per_gene_path: Path,
+    levels: Sequence[int | str],
+    shuffle_levels: Sequence[int | str],
+    analysis: str = "null_split",
+) -> list[dict]:
+    """Run every split, level and arm once: one row per run to runs_path and
+    every run's per-gene table to per_gene_path. Both files must be new."""
+    with per_gene_writer(per_gene_path) as store:
+        runs = null_runs(inputs.counts, inputs.barcodes, inputs.donors, inputs.genes,
+                         inputs.universe, levels, shuffle_levels, on_result=store,
+                         analysis=analysis)
+        return write_runs(runs, runs_path)
+
+
+def main(out: Path = RESULTS, log_path: Path = LOG_PATH) -> None:
+    """Every primary null run and shuffle run on the real data, once, to
+    out/null_runs.csv and out/per_gene/null_rerun.csv.gz.
+
+    In the committed results/ directory, null_runs.csv is the first run of
+    2026-11-16, made before per-gene storage existed; null_runs_rerun.csv is
+    the rerun with per-gene storage (2026-11-16 amendment) and
+    rerun_comparison.csv compares the two run by run. They are identical.
+    """
+    inputs = load_null_inputs()
+    sizes = (inputs.counts.shape[0], len(inputs.universe))
+    if sizes != REGISTERED_SIZES:
+        raise SystemExit(f"cells and universe genes are {sizes}, registered {REGISTERED_SIZES}")
+    runs_path, per_gene_path = out / "null_runs.csv", out / "per_gene" / "null_rerun.csv.gz"
+    logged_run(
+        f"`python -m scdenull.run_null` (PREREG 3.3-3.7): levels {list(LEVELS)}, shuffle at "
+        f"{list(SHUFFLE_LEVELS)}, {sizes[0]} cells, {sizes[1]} universe genes",
+        runs_path, per_gene_path, log_path,
+        lambda: write_null_analysis(inputs, runs_path, per_gene_path, LEVELS, SHUFFLE_LEVELS),
     )
-    append_log([f"{now()}: {line}"])
-    print(line)
-    if n_same != len(comparison):
-        raise SystemExit("the rerun differs from the first run; see results/rerun_comparison.csv.")
 
 
 def describe_runs(rows: Sequence[dict]) -> list[str]:
@@ -277,6 +293,7 @@ def null_runs(
     levels: Sequence[int | str],
     shuffle_levels: Sequence[int | str],
     on_result: Callable[[dict, pd.DataFrame], None] | None = None,
+    analysis: str = "null_split",
 ) -> Iterator[dict]:
     """Yield one result row per run.
 
@@ -326,9 +343,9 @@ def null_runs(
         for split_id, (group_a, group_b) in enumerate(splits):
             groups = np.where(np.isin(level_donors, group_a), "A", "B")
             donor_group = pd.Series({d: "A" if d in group_a else "B" for d in group_a + group_b})
-            planned.append(("null_split", "cell_level", split_id, groups,
+            planned.append((analysis, "cell_level", split_id, groups,
                             lambda g=groups: cell_level(level_counts, g, genes, universe)))
-            planned.append(("null_split", "pseudobulk", split_id, groups,
+            planned.append((analysis, "pseudobulk", split_id, groups,
                             lambda dg=donor_group: pseudobulk_de(donor_counts, dg)))
         if level in shuffle_levels:
             for split_id, (group_a, _) in enumerate(splits):
@@ -337,8 +354,8 @@ def null_runs(
                 planned.append(("shuffle", "cell_level", split_id, shuffled,
                                 lambda g=shuffled: cell_level(level_counts, g, genes, universe)))
 
-        for analysis, arm, split_id, groups, test in planned:
-            row = run(analysis, arm, split_id, groups, test)
+        for label, arm, split_id, groups, test in planned:  # not "analysis": the parameter
+            row = run(label, arm, split_id, groups, test)
             yield row
             if row["status"] != "ok":
                 return  # stop: nothing is run after a failure

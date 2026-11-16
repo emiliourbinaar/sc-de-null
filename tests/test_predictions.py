@@ -28,7 +28,7 @@ def positive_runs(arm, level, recovered):
     )
 
 
-def test_each_numeric_prediction_is_marked_inside_or_outside():
+def example_check():
     cell = {"25": [0, 0, 2], "50": [3, 4, 20], "100": [5, 6, 7], "180": [9, 30, 81],
             "all": [29, 301, 400]}
     pseudobulk = {"25": [0, 0, 0], "50": [0, 0, 1], "100": [0, 0, 21], "180": [0, 1, 1],
@@ -43,7 +43,25 @@ def test_each_numeric_prediction_is_marked_inside_or_outside():
         [positive_runs("cell_level", 25, [89, 90, 95]), positive_runs("cell_level", 180, [80, 89, 99]),
          positive_runs("pseudobulk", 25, [40, 85, 90]), positive_runs("pseudobulk", 180, [70, 80, 90])]
     )
-    check = predictions_check(summarise(null), summarise_positive(positive))
+    return predictions_check(summarise(null), summarise_positive(positive))
+
+
+def test_notes_of_predictions_3_and_4_show_the_splits_with_a_discovery():
+    """These four rows are judged on the median; the number of splits with at
+    least one discovery is written beside each so the reading is visible."""
+    check = example_check()
+    notes = check[check["prediction"].isin([3, 4])].set_index("quantity")["note"]
+
+    assert len(notes) == 4
+    assert "splits with a discovery: 1, 3, 3, 3" in notes["cell-level median from 25 to 180"]
+    assert "splits with a discovery: 0, 1, 1, 2" in notes["pseudobulk median from 25 to 180"]
+    assert "splits with a discovery: 3 against 3" in notes["cell-level median at all against 180"]
+    assert "splits with a discovery: 0 against 2" in notes["pseudobulk median at all against 180"]
+    assert notes.str.contains("median only").all()
+
+
+def test_each_numeric_prediction_is_marked_inside_or_outside():
+    check = example_check()
     assert list(check.columns) == ["prediction", "quantity", "predicted", "observed", "result", "note"]
     assert set(check["result"]) == {"inside", "outside", "not run"}
 

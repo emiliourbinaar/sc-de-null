@@ -55,26 +55,34 @@ def predictions_check(
         add(2, f"pseudobulk largest count in one split, level {level}", "no split above 20",
             f"{row['max']:g}", row["max"] <= 20)
 
+    def trend_note(arm: pd.DataFrame) -> str:
+        return f"{MEDIAN_ONLY}; splits with a discovery: " + listed(
+            arm.loc[level, "runs_with_discovery"] for level in BALANCED
+        )
+
+    def all_against_180_note(arm: pd.DataFrame) -> str:
+        return (
+            f"{MEDIAN_ONLY}; splits with a discovery: "
+            f"{arm.loc['all', 'runs_with_discovery']:g} against "
+            f"{arm.loc['180', 'runs_with_discovery']:g}; largest count in one split: "
+            f"{arm.loc['all', 'max']:g} against {arm.loc['180', 'max']:g}"
+        )
+
     cell_medians = [cell.loc[level, "median"] for level in BALANCED]
     add(3, "cell-level median from 25 to 180", "increases monotonically", listed(cell_medians),
         all(a < b for a, b in zip(cell_medians, cell_medians[1:])),
-        "read as a strict increase at every step")
+        "read as a strict increase at every step; " + trend_note(cell))
     flat = [pseudobulk.loc[level, "median"] for level in BALANCED]
     add(3, "pseudobulk median from 25 to 180", "flat, no trend", listed(flat),
-        len(set(flat)) == 1,
-        f"{MEDIAN_ONLY}; splits with a discovery: "
-        + listed(pseudobulk.loc[level, "runs_with_discovery"] for level in BALANCED))
+        len(set(flat)) == 1, trend_note(pseudobulk))
 
     add(4, "cell-level median at all against 180", "higher at all",
         f"{cell.loc['all', 'median']:g} against {cell.loc['180', 'median']:g}",
-        cell.loc["all", "median"] > cell.loc["180", "median"])
+        cell.loc["all", "median"] > cell.loc["180", "median"], all_against_180_note(cell))
     add(4, "pseudobulk median at all against 180", "unchanged",
         f"{pseudobulk.loc['all', 'median']:g} against {pseudobulk.loc['180', 'median']:g}",
         pseudobulk.loc["all", "median"] == pseudobulk.loc["180", "median"],
-        f"{MEDIAN_ONLY}; splits with a discovery: "
-        f"{pseudobulk.loc['all', 'runs_with_discovery']:g} against "
-        f"{pseudobulk.loc['180', 'runs_with_discovery']:g}; largest count in one split: "
-        f"{pseudobulk.loc['all', 'max']:g} against {pseudobulk.loc['180', 'max']:g}")
+        all_against_180_note(pseudobulk))
 
     for level in ["180", "all"]:
         row = shuffle.loc[level]

@@ -6,10 +6,8 @@ Direction "B" in the per-gene output therefore means higher in stimulated cells.
 
 from __future__ import annotations
 
-import csv
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -23,18 +21,16 @@ from scdenull.load import (
     CONDITION_COL,
     CONTROL_LEVEL,
     DONOR_COL,
-    REPO_ROOT,
     load_kang,
-    sha256,
 )
 from scdenull.per_gene import per_gene_writer
 from scdenull.pseudobulk import pseudobulk
 from scdenull.run_null import (
     COLUMNS,
-    append_log,
-    describe_runs,
-    environment_lines,
+    LOG_PATH,
+    RESULTS,
     gene_universe,
+    logged_run,
     run_once,
     write_runs,
 )
@@ -46,8 +42,8 @@ PAIRED = "positive_paired"
 MATCHED_LEVELS = (25, 180)
 PAIRED_LEVELS = (180, ALL)
 REGISTERED_SIZES = (11238, 6151)  # ctrl + stim CD4 T cells, universe genes (PREREG 3.8)
-RUNS_PATH = REPO_ROOT / "results" / "positive_control_runs.csv"
-PER_GENE_PATH = REPO_ROOT / "results" / "per_gene" / "positive_control.csv.gz"
+RUNS_PATH = RESULTS / "positive_control_runs.csv"
+PER_GENE_PATH = RESULTS / "per_gene" / "positive_control.csv.gz"
 STIM_GROUP = "B"
 RECOVERY_COLUMNS = ["n_set", "n_set_in_file", "n_set_in_universe", "n_recovered"]
 POSITIVE_COLUMNS = [*COLUMNS[:-2], *RECOVERY_COLUMNS, *COLUMNS[-2:]]  # warnings, status last
@@ -251,47 +247,29 @@ def run_positive_control(
         return write_runs(all_runs(store), runs_path, POSITIVE_COLUMNS)
 
 
-def main() -> None:
-    """Every positive-control run on the real data, once."""
-    for path in (RUNS_PATH, PER_GENE_PATH):
-        if path.exists():
-            raise SystemExit(f"{path} already exists: each real run happens once.")
+def main(out: Path = RESULTS, log_path: Path = LOG_PATH) -> None:
+    """Every positive-control run on the real data, once, to
+    out/positive_control_runs.csv and out/per_gene/positive_control.csv.gz."""
     inputs = load_positive_inputs()
     sizes = (inputs.counts.shape[0], len(inputs.universe))
     if sizes != REGISTERED_SIZES:
         raise SystemExit(f"cells and universe genes are {sizes}, registered {REGISTERED_SIZES}")
     gene_set = hallmark_ifn_alpha()
-
-    def now() -> str:
-        return datetime.now().astimezone().isoformat(timespec="seconds")
-
-    append_log([
-        f"{now()}: started `python -m scdenull.positive_control` (PREREG 3.8): matched design "
-        f"at {list(MATCHED_LEVELS)}, then paired design at {list(PAIRED_LEVELS)}; {sizes[0]} "
-        f"control and stimulated cells, {sizes[1]} universe genes.",
-        f"gene set: {GENE_SET}, MSigDB {MSIGDB_VERSION}, from {GMT_URL} (SHA-256 {GMT_SHA256}): "
-        f"{len(gene_set)} genes, {sum(g in set(inputs.genes) for g in gene_set)} in the file, "
-        f"{sum(g in set(inputs.universe) for g in gene_set)} in the tested universe.",
-        *environment_lines(),
-    ])
-    outcome = "finished"
-    PER_GENE_PATH.parent.mkdir(exist_ok=True)
-    try:
-        run_positive_control(inputs, gene_set, RUNS_PATH, PER_GENE_PATH)
-    except BaseException as error:  # also Ctrl-C: the log must say the run stopped
-        outcome = f"INTERRUPTED by {type(error).__name__}: {error}"
-        raise
-    finally:
-        with open(RUNS_PATH, newline="") as handle:
-            written = list(csv.DictReader(handle))
-        append_log([
-            f"{now()}: {outcome}. Results: `results/positive_control_runs.csv`; per-gene "
-            f"results: `results/per_gene/positive_control.csv.gz` "
-            f"(SHA-256 {sha256(PER_GENE_PATH)}).",
-            *describe_runs(written),
-        ])
-    if any(row["status"] != "ok" for row in written):
-        raise SystemExit("a run failed; see LOG.md. Nothing was retried.")
+    runs_path = out / RUNS_PATH.name
+    per_gene_path = out / "per_gene" / PER_GENE_PATH.name
+    logged_run(
+        f"`python -m scdenull.positive_control` (PREREG 3.8): matched design at "
+        f"{list(MATCHED_LEVELS)}, then paired design at {list(PAIRED_LEVELS)}; {sizes[0]} "
+        f"control and stimulated cells, {sizes[1]} universe genes",
+        runs_path, per_gene_path, log_path,
+        lambda: run_positive_control(inputs, gene_set, runs_path, per_gene_path),
+        details=[
+            f"gene set: {GENE_SET}, MSigDB {MSIGDB_VERSION}, from {GMT_URL} (SHA-256 "
+            f"{GMT_SHA256}): {len(gene_set)} genes, "
+            f"{sum(g in set(inputs.genes) for g in gene_set)} in the file, "
+            f"{sum(g in set(inputs.universe) for g in gene_set)} in the tested universe."
+        ],
+    )
 
 
 def n_recovered(table: pd.DataFrame, gene_set: Sequence[str]) -> int:

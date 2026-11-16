@@ -266,3 +266,36 @@ added as new dated notes, never by editing old entries.
   code and their outputs are not yet committed (code at `5e25731` plus
   uncommitted changes to `report.py`, `summary.py`, `verdict.py` and the new
   `exploratory.py` and `predictions.py`).
+- Gate E accepted by Emilio; no parameter, threshold or symbol-mapping change.
+  The work above is committed at `aa51caa`.
+- Notes of predictions 3 and 4 in `predictions_check.csv` now carry the
+  splits-with-a-discovery counts on all four rows (test first).
+- Preparing the secondary analysis (PREREG 3.9) and the one-command
+  reproduction, test-first, synthetic data only:
+  1. `null_runs` takes the analysis label as a parameter (monocyte rows are
+     labelled `null_split_monocytes`). While adding it I introduced a bug and
+     caught it by review before any run: a loop variable had the same name as
+     the new parameter, so null runs at a level that follows a shuffle level
+     would have been labelled "shuffle". A test now covers it. The code that
+     made the real runs (`5d23b0f`+, `ee879f5`, `5e25731`) did not have the
+     parameter and is not affected.
+  2. One shared wrapper, `logged_run`, now makes every real run: it refuses to
+     overwrite, writes the start and end to the log, and stops on a failed
+     run. The null and positive-control entry points use it and take the
+     output directory as an argument, so the reproduction can write to a new
+     directory. The run loops and the DE functions are unchanged.
+  3. `python -m scdenull.run_null` no longer writes `null_runs_rerun.csv` and
+     `rerun_comparison.csv`; those two files are the record of the rerun made
+     at `ee879f5`. It now writes `null_runs.csv` in the directory it is given
+     and refuses if that file exists.
+- Per-gene file hashes: a gzip file stores its creation time, so the SHA-256
+  of the compressed file (logged above for the two per-gene files) differs
+  between two runs with identical content. From here on the log records the
+  SHA-256 of the uncompressed content. For the two existing files it is
+  `8b9180e4f73606e558baec96a139238198881e652d477acb34f4c07fbf855b11`
+  (`null_rerun.csv.gz`) and
+  `73bd8885406fa93adfbfd6a47ea5a7d4e0e5d4e5f6a4cb5bbdb4d885aacde80c`
+  (`positive_control.csv.gz`), computed with `zcat <file> | sha256sum`.
+- Monocyte inputs counted without running any test statistic: 2,932 control
+  CD14+ monocytes, 6,484 universe genes, 126 to 859 cells per donor, as
+  registered in 3.9. `uv run python -m pytest`: 103 passed.

@@ -72,6 +72,88 @@ def test_per_gene_table_of_every_completed_run_is_handed_over(data):
         assert table["pvalue"].isna().sum() == row["n_no_pvalue"]
 
 
+def test_runs_of_the_secondary_cell_type_carry_their_own_label(data):
+    """PREREG 3.9: the same loop on another cell type, without a shuffle
+    control; its rows must not be confused with the primary analysis."""
+    rows = list(
+        null_runs(
+            data.counts, data.barcodes, data.donors, data.genes, universe=data.genes[:50],
+            levels=[20], shuffle_levels=[], analysis="null_split_monocytes",
+        )
+    )
+    assert len(rows) == 6  # 3 splits x 2 arms
+    assert {row["analysis"] for row in rows} == {"null_split_monocytes"}
+    assert all(row["status"] == "ok" for row in rows)
+
+
+def test_a_level_after_a_shuffle_level_keeps_the_null_label(data):
+    """In the real run the "all" level follows 180, which has shuffle runs."""
+    rows = list(
+        null_runs(
+            data.counts, data.barcodes, data.donors, data.genes, universe=data.genes[:50],
+            levels=["all", 20], shuffle_levels=["all"],
+        )
+    )
+    labels = [(row["analysis"], row["level"]) for row in rows]
+    assert labels.count(("null_split", "all")) == 6
+    assert labels.count(("shuffle", "all")) == 3
+    assert labels.count(("null_split", "20")) == 6
+
+
+def test_whole_analysis_is_written_with_per_gene_results(data, tmp_path):
+    """What a real run does after loading: one row per run to the results table
+    and every run's per-gene table to the per-gene file."""
+    from scdenull.per_gene import read_per_gene
+    from scdenull.run_null import NullInputs, write_null_analysis
+
+    inputs = NullInputs(data.counts, data.barcodes, data.donors, data.genes, data.genes[:50])
+    runs_path, per_gene_path = tmp_path / "runs.csv", tmp_path / "per_gene.csv.gz"
+    write_null_analysis(inputs, runs_path, per_gene_path, levels=[20, "all"],
+                        shuffle_levels=["all"], analysis="null_split_monocytes")
+
+    runs = pd.read_csv(runs_path)
+    assert list(runs.columns) == COLUMNS and len(runs) == 15  # 3 splits x (2 + 2 arms + shuffle)
+    assert set(runs["analysis"]) == {"null_split_monocytes", "shuffle"}
+    per_gene = read_per_gene(per_gene_path)
+    assert len(per_gene) == 15 * 50
+    called = per_gene[per_gene["padj"] < 0.05].groupby(["analysis", "arm", "level", "split_id"])
+    assert called.size().sum() == runs["n_significant"].sum()
+
+
+def test_a_real_run_is_logged_at_start_and_end_and_never_repeated(tmp_path):
+    """Shared by every real run (null, positive control, monocytes): the log
+    gets the start with the code version and the end with the run counts; an
+    existing results file or a failed run stops the program."""
+    from scdenull.per_gene import per_gene_writer
+    from scdenull.run_null import logged_run, write_runs
+
+    ok = dict.fromkeys(COLUMNS, 0) | {"status": "ok", "warnings": ""}
+    failed = ok | {"status": "failed: RuntimeError: boom"}
+    log = tmp_path / "LOG.md"
+
+    def writing(rows, runs_path, per_gene_path):
+        def run():
+            with per_gene_writer(per_gene_path):
+                write_runs(iter(rows), runs_path)
+        return run
+
+    runs, per_gene = tmp_path / "out" / "runs.csv", tmp_path / "out" / "per_gene" / "genes.csv.gz"
+    logged_run("the test run", runs, per_gene, log, writing([ok, ok], runs, per_gene),
+               details=["a detail line"])
+    text = log.read_text()
+    assert "started the test run" in text and "a detail line" in text and "code: commit" in text
+    assert "finished" in text and "2 runs written: 2 ok, 0 failed" in text
+    assert "SHA-256 of the uncompressed content" in text
+
+    with pytest.raises(SystemExit, match="already exists"):
+        logged_run("the test run", runs, per_gene, log, writing([ok], runs, per_gene))
+
+    runs, per_gene = tmp_path / "out" / "second.csv", tmp_path / "out" / "per_gene" / "second.csv.gz"
+    with pytest.raises(SystemExit, match="a run failed"):
+        logged_run("a failing run", runs, per_gene, log, writing([ok, failed], runs, per_gene))
+    assert "2 runs written: 1 ok, 1 failed" in log.read_text()
+
+
 def test_a_failing_run_is_recorded_and_stops_the_loop(data, monkeypatch):
     """No retry and no later runs: the failure is the last row."""
     import scdenull.run_null as run_null
