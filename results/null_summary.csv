@@ -1,0 +1,13 @@
+analysis,arm,level,n_runs,median,min,max,runs_with_discovery,median_fraction_of_tested,no_pvalue_median,no_pvalue_max,native_median,native_runs_with_discovery
+null_split,cell_level,25,35,0.0,0,2,10,0.0,140.0,140,,
+null_split,cell_level,50,35,1.0,0,24,25,0.00016139444803098772,12.0,12,,
+null_split,cell_level,100,35,5.0,0,84,33,0.0008069722401549387,0.0,0,,
+null_split,cell_level,180,35,27.0,4,173,35,0.004357650096836669,0.0,0,,
+null_split,cell_level,all,35,289.0,78,845,35,0.046642995480955456,0.0,0,,
+null_split,pseudobulk,25,35,0.0,0,2,2,0.0,140.0,140,0.0,2.0
+null_split,pseudobulk,50,35,0.0,0,1,1,0.0,12.0,13,0.0,1.0
+null_split,pseudobulk,100,35,0.0,0,5,6,0.0,0.0,1,0.0,6.0
+null_split,pseudobulk,180,35,0.0,0,9,7,0.0,3.0,3,0.0,7.0
+null_split,pseudobulk,all,35,0.0,0,52,16,0.0,1.0,2,0.0,16.0
+shuffle,cell_level,180,35,0.0,0,1,1,0.0,0.0,0,,
+shuffle,cell_level,all,35,0.0,0,1,1,0.0,0.0,0,,

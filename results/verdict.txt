@@ -1,0 +1,7 @@
+PREREG section 7, verdict level 180 cells per donor, applied to results/null_runs.csv
+Step 1: shuffle control at 180 has a discovery in 1 of 35 runs (more than 5?) -> not matched
+Step 2: cell-level has a discovery in 35 of 35 splits (fewer than 18?), median at 180 is 27 and at 25 is 0 (not above?) -> not matched
+Step 3: cell-level has a discovery in 35 of 35 splits (18-27?) -> not matched
+Step 4: pseudobulk has a discovery in 7 of 35 splits (more than 7?) -> not matched
+Step 5: pseudobulk median recovery in the matched positive control at 180 is not available yet (positive control not run); steps 1-4 did not match -> MATCHED
+Matched: step 5. Verdict: Pending.

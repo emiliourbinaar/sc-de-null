@@ -108,3 +108,40 @@ added as new dated notes, never by editing old entries.
   pydeseq2's own (`padj_native`, `n_significant_native`) as a sensitivity
   column. This replaces item 3 of the Step 5 implementation choices above.
   Synthetic data only; no DE test has been run on real data.
+- Step 5 committed at `5d23b0f`.
+- Step 6 code written test-first, before any real-data DE run: `run_null.py`
+  (run loop, results writer, log lines), `summary.py` (summary table and the
+  fallback-trigger check of PREREG 3.6), `verdict.py` (the six ordered steps of
+  section 7), `figure.py` and `report.py`. All of it was exercised only on
+  synthetic counts or hand-made result tables. `uv run python -m pytest`: 76
+  passed. Two tests load the real control CD4 T cells without running any test
+  statistic: one checks pseudobulk sums, one checks that the inputs have the
+  registered sizes (5,560 cells, 6,196 universe genes).
+- Bug found in a synthetic dry run of the whole pipeline and fixed before the
+  real run: the analysis label was "null", which pandas reads back from a CSV
+  as a missing value, so those rows disappeared on re-reading. The label is now
+  "null_split"; a test covers the round trip.
+- Each run's row also records non-deprecation warnings raised during the run
+  (for example pydeseq2 switching to a mean-based dispersion trend) and a
+  status. A failed run is written as a row, stops the loop, and is not retried.
+- 2026-11-16T00:24:18-06:00: started `python -m scdenull.run_null` (PREREG 3.3-3.7): levels [25, 50, 100, 180, 'all'], shuffle at [180, 'all'], 5560 cells, 6196 universe genes.
+  code: commit 5d23b0f, with uncommitted changes: ['LOG.md', 'src/scdenull/de.py', 'src/scdenull/figure.py', 'src/scdenull/report.py', 'src/scdenull/run_null.py', 'src/scdenull/summary.py', 'src/scdenull/verdict.py', 'tests/test_figure.py', 'tests/test_report.py', 'tests/test_run_null.py', 'tests/test_summary.py', 'tests/test_verdict.py']
+  python 3.13.18 on Linux; numpy 2.5.4, scipy 1.18.1, pandas 3.1.1, anndata 0.13.4, scanpy 1.12.5, pydeseq2 0.5.4, statsmodels 0.15.0
+- 2026-11-16T00:31:19-06:00: finished. Results: `results/null_runs.csv`.
+  420 runs written: 420 ok, 0 failed
+  70 runs: RuntimeWarning: invalid value encountered in divide
+- Ran `python -m scdenull.report` on `results/null_runs.csv`. Outputs:
+  `results/null_summary.csv`, `results/fallback_check.txt`,
+  `results/verdict.txt`, `results/figures/null_false_discoveries.png`.
+  No fallback trigger fired. Verdict steps 1-4 did not match; step 5 is pending
+  until the matched positive control is run.
+- The "invalid value encountered in divide" warning in 70 runs is the
+  cell-level arm at the 25 and 50 levels, the runs that contain genes with the
+  same value in every cell (scanpy divides by a zero standard deviation for
+  them). Those genes are the ones counted as "no p-value" in those rows.
+- For Emilio's attention at Gate D (see `results/null_summary.csv`): the
+  pseudobulk arm at 180 has a discovery in exactly the threshold number of
+  splits of verdict step 4, and at the unbalanced "all" level it has
+  discoveries in more splits than at any balanced level.
+- No run was repeated and no parameter was changed. The Step 6 code and results
+  are not yet committed.

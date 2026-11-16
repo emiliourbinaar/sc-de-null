@@ -1,0 +1,5 @@
+Fallback triggers of PREREG 3.6, checked on results/null_runs.csv
+(a) pydeseq2 cannot be installed or imported: no (it produced the pseudobulk runs)
+(b) pydeseq2 raised an exception in a primary run: no
+(c) no p-value for more than 10% of the gene universe in a primary run at 100, 180 or all: no (largest share in any such run: 0.05%)
+Fallback triggered: no

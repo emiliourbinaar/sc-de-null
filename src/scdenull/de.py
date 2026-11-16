@@ -88,7 +88,9 @@ def cell_level(
     # scanpy reports p = 1 for it and keeps it in the BH correction; here it is
     # marked as having no p-value. The other genes' adjusted p-values are
     # scanpy's, unchanged.
-    constant = (adata.X.max(axis=0) == adata.X.min(axis=0)).toarray().ravel()
+    highest = adata.X.max(axis=0).toarray().ravel()
+    lowest = adata.X.min(axis=0).toarray().ravel()
+    constant = highest == lowest
     table.loc[constant, ["pvalue", "padj"]] = np.nan
     return _result(table)
 
