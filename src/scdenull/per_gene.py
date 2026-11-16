@@ -39,6 +39,8 @@ def read_per_gene(path: Path) -> pd.DataFrame:
     return pd.read_csv(
         path,
         keep_default_na=False,
-        na_values={"pvalue": [""], "padj": [""]},
-        dtype={"analysis": str, "arm": str, "level": str, "gene": str, "direction": str},
+        # split_id is empty for a run without a split (paired positive control).
+        na_values={"pvalue": [""], "padj": [""], "split_id": [""]},
+        dtype={"analysis": str, "arm": str, "level": str, "split_id": "Int64", "gene": str,
+               "direction": str},
     )

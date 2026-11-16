@@ -224,7 +224,7 @@ def compare_runs(first: pd.DataFrame, rerun: pd.DataFrame) -> pd.DataFrame:
     return merged.reset_index(drop=True)
 
 
-def write_runs(rows: Iterator[dict], path: Path) -> list[dict]:
+def write_runs(rows: Iterator[dict], path: Path, columns: Sequence[str] = COLUMNS) -> list[dict]:
     """Write rows to a new CSV as they are produced and return them.
 
     The file must not exist: each real run happens once. Every row is flushed
@@ -232,13 +232,40 @@ def write_runs(rows: Iterator[dict], path: Path) -> list[dict]:
     """
     written = []
     with open(path, "x", newline="") as handle:  # "x": fail if the file exists
-        writer = csv.DictWriter(handle, fieldnames=COLUMNS)
+        writer = csv.DictWriter(handle, fieldnames=columns)
         writer.writeheader()
         for row in rows:
             writer.writerow(row)
             handle.flush()
             written.append(row)
     return written
+
+
+def run_once(row: dict, test: Callable[[], DEResult]) -> DEResult | None:
+    """Run one test once and record its outcome in row, which arrives holding
+    the run's description. A failure is recorded in the row, never retried, and
+    gives None; a completed run gives its result."""
+    try:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result = test()
+    except Exception as error:
+        row["status"] = f"failed: {type(error).__name__}: {error}"
+        return None
+    # First line of each distinct warning, in order of appearance.
+    # Deprecation notices from libraries are not about the statistics.
+    notices = (DeprecationWarning, PendingDeprecationWarning, FutureWarning)
+    messages = [
+        f"{w.category.__name__}: {str(w.message).splitlines()[0]}"
+        for w in caught
+        if not issubclass(w.category, notices)
+    ]
+    row["warnings"] = " | ".join(dict.fromkeys(messages))
+    row["n_genes_tested"] = result.n_tested
+    row["n_significant"] = result.n_significant
+    row["n_no_pvalue"] = result.n_no_pvalue
+    row["n_significant_native"] = result.n_significant_native
+    return result
 
 
 def null_runs(
@@ -290,27 +317,8 @@ def null_runs(
                 "warnings": "",
                 "status": "ok",
             }
-            try:
-                with warnings.catch_warnings(record=True) as caught:
-                    warnings.simplefilter("always")
-                    result: DEResult = test()
-            except Exception as error:
-                row["status"] = f"failed: {type(error).__name__}: {error}"
-                return row
-            # First line of each distinct warning, in order of appearance.
-            # Deprecation notices from libraries are not about the statistics.
-            notices = (DeprecationWarning, PendingDeprecationWarning, FutureWarning)
-            messages = [
-                f"{w.category.__name__}: {str(w.message).splitlines()[0]}"
-                for w in caught
-                if not issubclass(w.category, notices)
-            ]
-            row["warnings"] = " | ".join(dict.fromkeys(messages))
-            row["n_genes_tested"] = result.n_tested
-            row["n_significant"] = result.n_significant
-            row["n_no_pvalue"] = result.n_no_pvalue
-            row["n_significant_native"] = result.n_significant_native
-            if on_result is not None:
+            result = run_once(row, test)
+            if result is not None and on_result is not None:
                 on_result(row, result.table)
             return row
 

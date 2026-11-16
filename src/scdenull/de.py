@@ -125,17 +125,25 @@ def welch_logcpm(
     return _result(table)
 
 
-def pseudobulk_de(donor_counts: pd.DataFrame, donor_group: pd.Series) -> DEResult:
+def pseudobulk_de(
+    donor_counts: pd.DataFrame, donor_group: pd.Series, replicate: pd.Series | None = None
+) -> DEResult:
     """pydeseq2 Wald test, A vs B, each donor one observation (PREREG 3.6).
 
-    donor_counts: donors x universe genes, summed raw counts (integers);
-    donor_group: "A" or "B" per donor.
+    donor_counts: samples x universe genes, summed raw counts (integers);
+    donor_group: "A" or "B" per sample. replicate, only for the paired positive
+    control of PREREG 3.8: the donor of each sample, which adds the donor to the
+    design (~replicate + group, where "group" is the registered `label`).
     """
     metadata = pd.DataFrame({"group": donor_group.loc[donor_counts.index]})
+    design = "~group"
+    if replicate is not None:
+        metadata.insert(0, "replicate", replicate.loc[donor_counts.index])
+        design = "~replicate + group"
     dds = DeseqDataSet(
         counts=donor_counts,
         metadata=metadata,
-        design="~group",
+        design=design,
         fit_type="parametric",
         size_factors_fit_type="ratio",
         quiet=True,

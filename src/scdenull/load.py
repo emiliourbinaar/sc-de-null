@@ -37,23 +37,28 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def ensure_downloaded(path: Path = DATA_PATH) -> Path:
+def fetch(url: str, path: Path, expected_sha256: str | None) -> Path:
+    """Download url to path unless it is already there, then check its SHA-256."""
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".part")
-        req = urllib.request.Request(URL, headers={"User-Agent": "python-urllib"})
+        req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
         with urllib.request.urlopen(req) as r, tmp.open("wb") as f:
             while chunk := r.read(1 << 20):
                 f.write(chunk)
         tmp.rename(path)
-    if EXPECTED_SHA256 is not None:
+    if expected_sha256 is not None:
         got = sha256(path)
-        if got != EXPECTED_SHA256:
+        if got != expected_sha256:
             raise RuntimeError(
-                f"{path} has SHA-256 {got}, expected {EXPECTED_SHA256}. "
+                f"{path} has SHA-256 {got}, expected {expected_sha256}. "
                 "Delete the file to re-download, or investigate."
             )
     return path
+
+
+def ensure_downloaded(path: Path = DATA_PATH) -> Path:
+    return fetch(URL, path, EXPECTED_SHA256)
 
 
 def load_kang() -> ad.AnnData:

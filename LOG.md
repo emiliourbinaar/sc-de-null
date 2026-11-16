@@ -178,3 +178,44 @@ added as new dated notes, never by editing old entries.
   the SHA-256 of each per-gene file is logged when it is written.
 - The code is committed before each real run from here on, so that every run's
   log entry names a commit with no uncommitted source files.
+- 2026-11-16T10:01:27-06:00: started `python -m scdenull.run_null`, the rerun with per-gene storage (PREREG 3.3-3.7 and the 2026-11-16 amendment): levels [25, 50, 100, 180, 'all'], shuffle at [180, 'all'], 5560 cells, 6196 universe genes.
+  code: commit ee879f5
+  python 3.13.18 on Linux; numpy 2.5.4, scipy 1.18.1, pandas 3.1.1, anndata 0.13.4, scanpy 1.12.5, pydeseq2 0.5.4, statsmodels 0.15.0
+- 2026-11-16T10:09:50-06:00: finished. Results: `results/null_runs_rerun.csv`; per-gene results: `results/per_gene/null_rerun.csv.gz` (SHA-256 50539cd30b6704de2b5310687119cafe26fae4c7f374c6a9da85e298b37f2b9a).
+  420 runs written: 420 ok, 0 failed
+  70 runs: RuntimeWarning: invalid value encountered in divide
+- 2026-11-16T10:09:50-06:00: Rerun compared run by run with the first run (`results/null_runs.csv`): 420 of 420 runs are identical in every column (`results/rerun_comparison.csv`).
+- Rerun check, in words: `results/null_runs_rerun.csv` is byte-identical to
+  `results/null_runs.csv`. Nothing differed, so nothing was changed.
+- Hallmark gene set downloaded (first comparison of the set with the file's
+  gene list): the whole Hallmark collection of MSigDB release 2026.1.Hs,
+  `https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.1.Hs/h.all.v2026.1.Hs.symbols.gmt`,
+  48,686 bytes, SHA-256
+  `eecaf6dad908334ae885406ec72bdc0646d8917588ed7c219fac92fc5363f596`, cached
+  under `data/` and checked against that hash on every load.
+  `HALLMARK_INTERFERON_ALPHA_RESPONSE` has 97 gene symbols in it. No alias
+  mapping is applied: a set gene counts as "in the file" only if its symbol is
+  spelled the same way there.
+- Positive-control code (PREREG 3.8), written test-first with the guard on,
+  synthetic data only: `positive_control.py` (matched design, paired design,
+  results writer, entry point), `geneset.py`, and an optional `replicate`
+  argument of `pseudobulk_de` that gives the design `~replicate + group`
+  ("group" is the registered `label`). Choices not spelled out in 3.8, fixed
+  before any positive-control run:
+  1. In every positive-control run group A is the control cells and group B
+     the stimulated cells, so the stored direction "B" means higher in
+     stimulated cells. "Higher expression in stim" in the recovery definition
+     is read as the sign of each arm's own test statistic (rank-sum z-score;
+     Wald statistic), not as a separate fold change.
+  2. Each run's row holds the three denominators (genes in the set, in the
+     file, in the tested universe) and the number of recovered genes.
+  3. The paired runs have no split; their `split_id` is empty and both donor
+     columns list all 8 donors.
+  Two tests load the real ctrl + stim CD4 T cells and count cells and genes
+  without running any test statistic: 11,238 cells, 6,151 universe genes, 199
+  stimulated cells in the smallest donor, as registered.
+- Seen on synthetic data while testing the paired design (not a result of
+  this project): with 16 samples and 7 residual degrees of freedom, about 6-7%
+  of null genes had p < 0.05 in pydeseq2's Wald test. The paired analysis is
+  descriptive and carries no prediction.
+- `uv run python -m pytest`: 90 passed.

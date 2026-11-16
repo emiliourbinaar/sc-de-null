@@ -330,6 +330,53 @@ def test_direction_names_the_group_with_the_higher_expression(arm):
     assert (flipped == opposite).all()
 
 
+def test_paired_pseudobulk_design_uses_the_pairing(monkeypatch):
+    """PREREG 3.8, secondary: every donor gives one sample per condition and the
+    design is ~replicate + group ("group" is the registered `label`). Donors
+    differ a lot and the planted condition effect is small, so the unpaired
+    design misses genes that the paired one finds."""
+    import scdenull.de as de
+
+    rng = np.random.default_rng(0)
+    n_donors, n_genes, planted = 8, 300, np.arange(20)
+    donors = [f"d{i}" for i in range(n_donors)]
+    base = np.exp(rng.uniform(np.log(50), np.log(2000), n_genes))
+    donor_effect = np.exp(rng.normal(0, 0.7, (n_donors, n_genes)))
+    condition_effect = np.ones(n_genes)
+    condition_effect[planted] = 2**0.6  # higher in B
+    means = np.vstack([base * donor_effect, base * donor_effect * condition_effect])
+    # Sample-level noise (about 10%) on top of Poisson counting noise. Without
+    # it the only noise is counting noise, and a size-factor error well under
+    # 1% is then enough to make high-count genes look significant.
+    means = means * rng.lognormal(0, 0.1, means.shape)
+    genes = [f"gene{i:03d}" for i in range(n_genes)]
+    samples = [f"{d}_A" for d in donors] + [f"{d}_B" for d in donors]
+    sums = pd.DataFrame(rng.poisson(means), index=samples, columns=genes)
+    group = pd.Series(["A"] * n_donors + ["B"] * n_donors, index=samples)
+    replicate = pd.Series(donors * 2, index=samples)
+
+    designs = []
+
+    class SpyDataSet(de.DeseqDataSet):
+        def __init__(self, **kwargs):
+            designs.append(kwargs["design"])
+            super().__init__(**kwargs)
+
+    monkeypatch.setattr(de, "DeseqDataSet", SpyDataSet)
+    unpaired = pseudobulk_de(sums, group)
+    paired = pseudobulk_de(sums, group, replicate=replicate)
+
+    assert designs == ["~group", "~replicate + group"]
+    planted_genes = {genes[i] for i in planted}
+    assert len(significant_genes(paired) & planted_genes) >= 18
+    assert len(significant_genes(unpaired) & planted_genes) <= 5
+    assert (paired.table.loc[sorted(planted_genes), "direction"] == "B").all()
+    # The other 280 genes are null. In five such data sets pydeseq2 called 0 to 5
+    # of them (about 6-7% have p < 0.05: the Wald test is mildly liberal with 7
+    # residual degrees of freedom), so this is a loose bound, not a calibration test.
+    assert len(significant_genes(paired) - planted_genes) <= 10
+
+
 def test_pseudobulk_recovers_a_planted_group_effect():
     data = make_counts(seed=0, donor_sd=0.2, planted=PLANTED)
     universe = data.genes[:250]
