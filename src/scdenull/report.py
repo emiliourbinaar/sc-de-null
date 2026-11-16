@@ -1,9 +1,11 @@
 """Write the summary, fallback check, verdict and figure for the null analysis.
 
 Usage: uv run python -m scdenull.report
-Reads results/null_runs.csv; writes results/null_summary.csv,
-results/fallback_check.txt, results/verdict.txt and
-results/figures/null_false_discoveries.png.
+Reads results/null_runs.csv and, once it exists,
+results/positive_control_runs.csv; writes results/null_summary.csv,
+results/fallback_check.txt, results/verdict.txt,
+results/figures/null_false_discoveries.png and, with the positive control,
+results/positive_control_summary.csv.
 """
 
 from __future__ import annotations
@@ -14,14 +16,20 @@ import pandas as pd
 
 from scdenull.figure import plot_null
 from scdenull.load import CELLTYPE_COL, CONDITION_COL, CONTROL_LEVEL, REPO_ROOT
-from scdenull.summary import fallback_triggers, summarise
-from scdenull.verdict import verdict
+from scdenull.summary import fallback_triggers, summarise, summarise_positive
+from scdenull.verdict import matched_recovery_180, verdict
 
 
 def write_null_report(
-    table: pd.DataFrame, out_dir: Path, unbalanced_range: tuple[int, int]
+    table: pd.DataFrame,
+    out_dir: Path,
+    unbalanced_range: tuple[int, int],
+    positive: pd.DataFrame | None = None,
 ) -> str:
-    """Write every output to out_dir and return the text that was written."""
+    """Write every output to out_dir and return the text that was written.
+
+    table: the null and shuffle runs; positive: the positive-control runs, once
+    they exist. With them the verdict applies all six steps."""
     summary = summarise(table[table["status"] == "ok"])
     summary.to_csv(out_dir / "null_summary.csv", index=False)
 
@@ -39,19 +47,29 @@ def write_null_report(
     ]) + "\n"
     (out_dir / "fallback_check.txt").write_text(fallback)
 
-    # The positive control has not been run: step 5 is reported as pending.
-    outcome = verdict(table, matched_recovery_180=None)
+    # Without the positive control, step 5 is reported as pending.
+    recovery, positive_text, sources = None, [], "results/null_runs.csv"
+    if positive is not None:
+        positive_summary = summarise_positive(positive[positive["status"] == "ok"])
+        positive_summary.to_csv(out_dir / "positive_control_summary.csv", index=False)
+        positive_text = [positive_summary.to_string(index=False), ""]
+        recovery = matched_recovery_180(positive)
+        sources += " and results/positive_control_runs.csv"
+    outcome = verdict(table, matched_recovery_180=recovery)
     verdict_text = "\n".join([
-        "PREREG section 7, verdict level 180 cells per donor, applied to results/null_runs.csv",
+        f"PREREG section 7, verdict level 180 cells per donor, applied to {sources}",
         *outcome.lines,
-        f"Matched: step {outcome.step}. Verdict: {outcome.label}.",
+        "No step matched; step 5 is pending. Verdict: Pending." if outcome.label == "Pending"
+        else f"Matched: step {outcome.step}. Verdict: {outcome.label}.",
     ]) + "\n"
     (out_dir / "verdict.txt").write_text(verdict_text)
 
     (out_dir / "figures").mkdir(exist_ok=True)
     plot_null(table, out_dir / "figures" / "null_false_discoveries.png", unbalanced_range)
 
-    return "\n".join([summary.to_string(index=False), "", fallback, verdict_text])
+    return "\n".join(
+        [summary.to_string(index=False), "", *positive_text, fallback, verdict_text]
+    )
 
 
 def main() -> None:
@@ -61,7 +79,10 @@ def main() -> None:
         (cells[CELLTYPE_COL] == "CD4 T cells") & (cells[CONDITION_COL] == CONTROL_LEVEL), "n_cells"
     ]
     table = pd.read_csv(results / "null_runs.csv")
-    print(write_null_report(table, results, (int(per_donor.min()), int(per_donor.max()))))
+    positive_path = results / "positive_control_runs.csv"
+    positive = pd.read_csv(positive_path) if positive_path.exists() else None
+    unbalanced_range = (int(per_donor.min()), int(per_donor.max()))
+    print(write_null_report(table, results, unbalanced_range, positive=positive))
 
 
 if __name__ == "__main__":

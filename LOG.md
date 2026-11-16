@@ -219,3 +219,50 @@ added as new dated notes, never by editing old entries.
   of null genes had p < 0.05 in pydeseq2's Wald test. The paired analysis is
   descriptive and carries no prediction.
 - `uv run python -m pytest`: 90 passed.
+- 2026-11-16T10:15:30-06:00: started `python -m scdenull.positive_control` (PREREG 3.8): matched design at [25, 180], then paired design at [180, 'all']; 11238 control and stimulated cells, 6151 universe genes.
+  gene set: HALLMARK_INTERFERON_ALPHA_RESPONSE, MSigDB 2026.1.Hs, from https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.1.Hs/h.all.v2026.1.Hs.symbols.gmt (SHA-256 eecaf6dad908334ae885406ec72bdc0646d8917588ed7c219fac92fc5363f596): 97 genes, 95 in the file, 84 in the tested universe.
+  code: commit 5e25731
+  python 3.13.18 on Linux; numpy 2.5.4, scipy 1.18.1, pandas 3.1.1, anndata 0.13.4, scanpy 1.12.5, pydeseq2 0.5.4, statsmodels 0.15.0
+- 2026-11-16T10:18:05-06:00: finished. Results: `results/positive_control_runs.csv`; per-gene results: `results/per_gene/positive_control.csv.gz` (SHA-256 1acbe77e1ff3182b8110f01b1389628537ca46dfb2b70847c29601466e793d32).
+  144 runs written: 144 ok, 0 failed
+  35 runs: RuntimeWarning: invalid value encountered in divide
+- The 35 warnings are the matched cell-level runs at the 25 level (genes with
+  the same value in every cell of a run, counted as "no p-value"), as in the
+  null analysis. pydeseq2 raised no warning in any positive-control run. The
+  largest share of genes without a p-value in a pseudobulk run is 2.3% at 25
+  and 0.08% at 180.
+- Interruption, about 10:20 to 14:50: the tdd-guard hook refused every edit
+  with "You've hit your limit" (its own usage limit), in the middle of the
+  report change. Work stopped; no edit was made around the guard. During that
+  time `report.py` referred to two names that did not exist yet and one test
+  failed. Both edits were applied through the guard when it came back.
+- Report rerun with the positive control (`python -m scdenull.report`):
+  `results/positive_control_summary.csv` (recovery with the three
+  denominators) and `results/verdict.txt`, which now applies all six steps of
+  section 7. `results/null_summary.csv`, `results/fallback_check.txt` and the
+  figure were rewritten with identical content.
+- Gene set against the file, looked at by hand after the run (the counts are
+  in every row of `results/positive_control_runs.csv`): the two set genes not
+  in the file are `TENT5A` and `WARS1`; the file has both under their older
+  symbols `FAM46A` and `WARS`, which are in the tested universe. No alias
+  mapping was applied, as logged before the run, so they count as absent. The
+  11 set genes in the file but below the 1% detection rule are BATF2, C1S,
+  CCRL2, CSF1, GMPR, IFI30, IL7, PROCR, RNF31, SLC25A28 and USP18.
+- EXPLORATORY, post hoc (amendment of 2026-11-16), `python -m
+  scdenull.exploratory`: from the stored per-gene results of the rerun, for the
+  pseudobulk arm at 180 and "all" and the cell-level arm at 180, the genes
+  called in at least one null split with the number of splits
+  (`results/exploratory_*_called_genes.csv`) and, for the 20 genes called in
+  the most splits, each donor's summed count and counts per million over that
+  level's cells (`results/exploratory_*_top_genes_by_donor.csv`); text in
+  `results/exploratory_summary.txt`. Description only; no conclusion is drawn
+  about the hypothesis recorded in the amendment.
+- `python -m scdenull.predictions` wrote `results/predictions_check.csv`: each
+  numeric prediction of section 6, the observed value, inside or outside. Two
+  readings are mine and are stated in the file's `note` column: "increases
+  monotonically" is checked as a strict increase, and "flat" / "unchanged" for
+  the pseudobulk arm are checked on the median only.
+- `uv run python -m pytest`: 97 passed. The report, exploratory and predictions
+  code and their outputs are not yet committed (code at `5e25731` plus
+  uncommitted changes to `report.py`, `summary.py`, `verdict.py` and the new
+  `exploratory.py` and `predictions.py`).

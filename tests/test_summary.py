@@ -50,6 +50,48 @@ def test_fallback_triggers_of_prereg_3_6(case, extra_runs, expected):
     assert check.fired == any(expected)
 
 
+def test_positive_control_summary_reports_recovery_with_three_denominators():
+    """PREREG 3.8: recovered gene-set genes as a fraction of the genes in the
+    set (100 here), in the file (80) and in the tested universe (50)."""
+    from scdenull.summary import summarise_positive
+
+    def block(analysis, arm, level, recovered):
+        return pd.DataFrame(
+            {
+                "analysis": analysis, "arm": arm, "level": str(level),
+                "n_genes_tested": 6000, "n_significant": 900, "n_no_pvalue": 2,
+                "n_set": 100, "n_set_in_file": 80, "n_set_in_universe": 50,
+                "n_recovered": recovered, "status": "ok",
+            }
+        )
+
+    table = pd.concat(
+        [
+            block("positive_paired", "pseudobulk", "all", [50]),
+            block("positive_matched", "pseudobulk", 180, [40, 45, 50]),
+            block("positive_matched", "pseudobulk", 25, [10, 20, 40]),
+            block("positive_matched", "cell_level", 25, [50, 50, 49]),
+        ]
+    )
+    summary = summarise_positive(table).set_index(["analysis", "arm", "level"])
+
+    assert list(summary.index) == [
+        ("positive_matched", "cell_level", "25"),
+        ("positive_matched", "pseudobulk", "25"),
+        ("positive_matched", "pseudobulk", "180"),
+        ("positive_paired", "pseudobulk", "all"),
+    ]
+    row = summary.loc[("positive_matched", "pseudobulk", "25")]
+    assert row["n_runs"] == 3
+    assert (row["n_set"], row["n_set_in_file"], row["n_set_in_universe"]) == (100, 80, 50)
+    assert (row["recovered_median"], row["recovered_min"], row["recovered_max"]) == (20, 10, 40)
+    assert row["recovery_of_universe_median"] == 0.40
+    assert (row["recovery_of_universe_min"], row["recovery_of_universe_max"]) == (0.20, 0.80)
+    assert row["recovery_of_file_median"] == 0.25
+    assert row["recovery_of_set_median"] == 0.20
+    assert row["significant_median"] == 900 and row["no_pvalue_max"] == 2
+
+
 def test_summary_gives_median_range_and_runs_with_a_discovery():
     table = pd.concat(
         [

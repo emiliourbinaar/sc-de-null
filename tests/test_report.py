@@ -11,6 +11,61 @@ from test_figure import fake_table
 from scdenull.report import write_null_report
 
 
+def null_table(cell_25=5, cell_180=40, pseudobulk_180=0, shuffle_180=0):
+    """A complete null results table with the given count in every run of the
+    four cells of the table that the verdict reads."""
+    table = fake_table()
+    table["n_no_pvalue"] = 0
+    table["n_significant_native"] = np.nan
+    for analysis, arm, level, value in [
+        ("null_split", "cell_level", "25", cell_25),
+        ("null_split", "cell_level", "180", cell_180),
+        ("null_split", "pseudobulk", "180", pseudobulk_180),
+        ("shuffle", "cell_level", "180", shuffle_180),
+    ]:
+        rows = (table["analysis"] == analysis) & (table["arm"] == arm) & (table["level"] == level)
+        table.loc[rows, "n_significant"] = value
+    return table
+
+
+def test_report_without_the_positive_control_says_pending_and_never_matched(tmp_path):
+    write_null_report(null_table(), tmp_path, unbalanced_range=(180, 1216))
+    verdict_text = (tmp_path / "verdict.txt").read_text()
+    assert "-> pending" in verdict_text and "MATCHED" not in verdict_text
+    assert verdict_text.endswith("No step matched; step 5 is pending. Verdict: Pending.\n")
+
+
+def test_report_with_the_positive_control_applies_all_six_steps(tmp_path):
+    """Step 5 uses the pseudobulk median recovery (tested-universe denominator)
+    of the matched positive control at 180: here 41 of 50 genes."""
+    def block(arm, level, recovered):
+        return pd.DataFrame(
+            {
+                "analysis": "positive_matched", "arm": arm, "level": level,
+                "split_id": range(35), "n_genes_tested": 6151, "n_significant": 900,
+                "n_no_pvalue": 0, "n_set": 97, "n_set_in_file": 90, "n_set_in_universe": 50,
+                "n_recovered": recovered, "status": "ok",
+            }
+        )
+
+    positive = pd.concat(
+        [
+            block("cell_level", "25", 50), block("pseudobulk", "25", 20),
+            block("cell_level", "180", 50), block("pseudobulk", "180", [40] * 17 + [41] * 18),
+        ]
+    )
+    printed = write_null_report(
+        null_table(), tmp_path, unbalanced_range=(180, 1216), positive=positive
+    )
+
+    verdict_text = (tmp_path / "verdict.txt").read_text()
+    assert "at 180 is 82.0% (below 50%?) -> not matched" in verdict_text
+    assert verdict_text.endswith("Matched: step 6. Verdict: Replicated.\n")
+    summary = pd.read_csv(tmp_path / "positive_control_summary.csv")
+    assert len(summary) == 4 and "recovery_of_universe_median" in summary.columns
+    assert "positive_matched" in printed and verdict_text in printed
+
+
 def test_report_writes_summary_fallback_check_verdict_and_figure(tmp_path):
     table = fake_table()
     table["n_no_pvalue"] = 0
@@ -32,7 +87,7 @@ def test_report_writes_summary_fallback_check_verdict_and_figure(tmp_path):
     fallback = (tmp_path / "fallback_check.txt").read_text()
     assert "Fallback triggered: no" in fallback
     verdict_text = (tmp_path / "verdict.txt").read_text()
-    assert "Matched: step 5. Verdict: Pending." in verdict_text
+    assert "Verdict: Pending." in verdict_text
     assert (tmp_path / "figures" / "null_false_discoveries.png").stat().st_size > 10_000
     # Everything written is also returned for printing.
     assert fallback in printed and verdict_text in printed

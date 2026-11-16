@@ -38,6 +38,24 @@ def _significant(table: pd.DataFrame, analysis: str, arm: str, level: str) -> pd
     return runs["n_significant"]
 
 
+def matched_recovery_180(positive: pd.DataFrame) -> float:
+    """Step 5's number: the pseudobulk arm's median recovery over the 35 splits
+    of the matched positive control at 180, as a fraction of the gene-set genes
+    in the tested universe. Raises unless all 35 runs are completed."""
+    runs = positive[
+        (positive["analysis"] == "positive_matched")
+        & (positive["arm"] == "pseudobulk")
+        & (positive["level"].astype(str) == "180")
+        & (positive["status"] == "ok")
+    ]
+    if len(runs) != 35:
+        raise ValueError(
+            f"positive_matched / pseudobulk / 180: {len(runs)} completed runs, "
+            "need 35 for a verdict"
+        )
+    return float((runs["n_recovered"] / runs["n_set_in_universe"]).median())
+
+
 def verdict(table: pd.DataFrame, matched_recovery_180: float | None = None) -> Verdict:
     """matched_recovery_180: pseudobulk median recovery in the matched positive
     control at 180 (a fraction), or None while the positive control is not run."""

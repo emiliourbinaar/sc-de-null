@@ -39,6 +39,50 @@ def fallback_triggers(table: pd.DataFrame) -> FallbackCheck:
     )
 
 
+def summarise_positive(table: pd.DataFrame) -> pd.DataFrame:
+    """Positive control (PREREG 3.8): one row per analysis x arm x level.
+
+    Recovery is the number of gene-set genes with BH-adjusted p < 0.05 and
+    higher expression in stimulated cells, as a fraction of three denominators:
+    the genes in the set, those in the file, and those in the tested universe.
+    Median and range are over that cell's runs (35 splits for the matched
+    design, which share the same 8 donors and are not independent; one run for
+    the paired design).
+    """
+    denominators = {"universe": "n_set_in_universe", "file": "n_set_in_file", "set": "n_set"}
+    rows = []
+    for (analysis, arm, level), runs in table.groupby(["analysis", "arm", "level"]):
+        recovered = runs["n_recovered"]
+        row = {
+            "analysis": analysis,
+            "arm": arm,
+            "level": str(level),
+            "n_runs": len(runs),
+            **{column: runs[column].iloc[0] for column in denominators.values()},
+            "recovered_median": recovered.median(),
+            "recovered_min": recovered.min(),
+            "recovered_max": recovered.max(),
+        }
+        for name, column in denominators.items():
+            fraction = recovered / runs[column]
+            row[f"recovery_of_{name}_median"] = fraction.median()
+            row[f"recovery_of_{name}_min"] = fraction.min()
+            row[f"recovery_of_{name}_max"] = fraction.max()
+        row["significant_median"] = runs["n_significant"].median()
+        row["no_pvalue_median"] = runs["n_no_pvalue"].median()
+        row["no_pvalue_max"] = runs["n_no_pvalue"].max()
+        rows.append(row)
+    summary = pd.DataFrame(rows)
+    order = pd.DataFrame(
+        {
+            "a": summary["analysis"].map(["positive_matched", "positive_paired"].index),
+            "b": summary["arm"].map(ARM_ORDER.index),
+            "c": summary["level"].map(LEVEL_ORDER.index),
+        }
+    )
+    return summary.loc[order.sort_values(["a", "b", "c"]).index].reset_index(drop=True)
+
+
 def summarise(table: pd.DataFrame) -> pd.DataFrame:
     """One row per analysis x arm x level, over that cell's runs (the 35 splits).
 

@@ -1,0 +1,145 @@
+analysis,arm,level,balanced,split_id,donors_a,donors_b,n_cells_a,n_cells_b,n_genes_tested,n_significant,n_no_pvalue,n_significant_native,n_set,n_set_in_file,n_set_in_universe,n_recovered,warnings,status
+positive_matched,cell_level,25,True,0,patient_101;patient_1015;patient_1016;patient_1039,patient_107;patient_1244;patient_1256;patient_1488,100,100,6151,114,96,,97,95,84,41,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,0,patient_101;patient_1015;patient_1016;patient_1039,patient_107;patient_1244;patient_1256;patient_1488,100,100,6151,49,97,49,97,95,84,29,,ok
+positive_matched,cell_level,25,True,1,patient_101;patient_1015;patient_1016;patient_107,patient_1039;patient_1244;patient_1256;patient_1488,100,100,6151,118,80,,97,95,84,48,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,1,patient_101;patient_1015;patient_1016;patient_107,patient_1039;patient_1244;patient_1256;patient_1488,100,100,6151,48,81,48,97,95,84,27,,ok
+positive_matched,cell_level,25,True,2,patient_101;patient_1015;patient_1016;patient_1244,patient_1039;patient_107;patient_1256;patient_1488,100,100,6151,113,84,,97,95,84,44,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,2,patient_101;patient_1015;patient_1016;patient_1244,patient_1039;patient_107;patient_1256;patient_1488,100,100,6151,47,85,47,97,95,84,27,,ok
+positive_matched,cell_level,25,True,3,patient_101;patient_1015;patient_1016;patient_1256,patient_1039;patient_107;patient_1244;patient_1488,100,100,6151,110,89,,97,95,84,44,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,3,patient_101;patient_1015;patient_1016;patient_1256,patient_1039;patient_107;patient_1244;patient_1488,100,100,6151,40,90,40,97,95,84,24,,ok
+positive_matched,cell_level,25,True,4,patient_101;patient_1015;patient_1016;patient_1488,patient_1039;patient_107;patient_1244;patient_1256,100,100,6151,107,105,,97,95,84,43,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,4,patient_101;patient_1015;patient_1016;patient_1488,patient_1039;patient_107;patient_1244;patient_1256,100,100,6151,38,105,38,97,95,84,23,,ok
+positive_matched,cell_level,25,True,5,patient_101;patient_1015;patient_1039;patient_107,patient_1016;patient_1244;patient_1256;patient_1488,100,100,6151,112,105,,97,95,84,44,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,5,patient_101;patient_1015;patient_1039;patient_107,patient_1016;patient_1244;patient_1256;patient_1488,100,100,6151,47,106,47,97,95,84,28,,ok
+positive_matched,cell_level,25,True,6,patient_101;patient_1015;patient_1039;patient_1244,patient_1016;patient_107;patient_1256;patient_1488,100,100,6151,118,103,,97,95,84,46,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,6,patient_101;patient_1015;patient_1039;patient_1244,patient_1016;patient_107;patient_1256;patient_1488,100,100,6151,40,104,41,97,95,84,26,,ok
+positive_matched,cell_level,25,True,7,patient_101;patient_1015;patient_1039;patient_1256,patient_1016;patient_107;patient_1244;patient_1488,100,100,6151,96,121,,97,95,84,41,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,7,patient_101;patient_1015;patient_1039;patient_1256,patient_1016;patient_107;patient_1244;patient_1488,100,100,6151,41,122,41,97,95,84,25,,ok
+positive_matched,cell_level,25,True,8,patient_101;patient_1015;patient_1039;patient_1488,patient_1016;patient_107;patient_1244;patient_1256,100,100,6151,104,127,,97,95,84,42,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,8,patient_101;patient_1015;patient_1039;patient_1488,patient_1016;patient_107;patient_1244;patient_1256,100,100,6151,40,127,40,97,95,84,22,,ok
+positive_matched,cell_level,25,True,9,patient_101;patient_1015;patient_107;patient_1244,patient_1016;patient_1039;patient_1256;patient_1488,100,100,6151,117,82,,97,95,84,47,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,9,patient_101;patient_1015;patient_107;patient_1244,patient_1016;patient_1039;patient_1256;patient_1488,100,100,6151,44,83,44,97,95,84,25,,ok
+positive_matched,cell_level,25,True,10,patient_101;patient_1015;patient_107;patient_1256,patient_1016;patient_1039;patient_1244;patient_1488,100,100,6151,109,96,,97,95,84,43,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,10,patient_101;patient_1015;patient_107;patient_1256,patient_1016;patient_1039;patient_1244;patient_1488,100,100,6151,38,97,38,97,95,84,25,,ok
+positive_matched,cell_level,25,True,11,patient_101;patient_1015;patient_107;patient_1488,patient_1016;patient_1039;patient_1244;patient_1256,100,100,6151,118,113,,97,95,84,47,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,11,patient_101;patient_1015;patient_107;patient_1488,patient_1016;patient_1039;patient_1244;patient_1256,100,100,6151,45,113,45,97,95,84,24,,ok
+positive_matched,cell_level,25,True,12,patient_101;patient_1015;patient_1244;patient_1256,patient_1016;patient_1039;patient_107;patient_1488,100,100,6151,112,99,,97,95,84,42,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,12,patient_101;patient_1015;patient_1244;patient_1256,patient_1016;patient_1039;patient_107;patient_1488,100,100,6151,35,100,35,97,95,84,24,,ok
+positive_matched,cell_level,25,True,13,patient_101;patient_1015;patient_1244;patient_1488,patient_1016;patient_1039;patient_107;patient_1256,100,100,6151,122,108,,97,95,84,46,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,13,patient_101;patient_1015;patient_1244;patient_1488,patient_1016;patient_1039;patient_107;patient_1256,100,100,6151,38,108,38,97,95,84,24,,ok
+positive_matched,cell_level,25,True,14,patient_101;patient_1015;patient_1256;patient_1488,patient_1016;patient_1039;patient_107;patient_1244,100,100,6151,106,130,,97,95,84,42,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,14,patient_101;patient_1015;patient_1256;patient_1488,patient_1016;patient_1039;patient_107;patient_1244,100,100,6151,36,130,36,97,95,84,24,,ok
+positive_matched,cell_level,25,True,15,patient_101;patient_1016;patient_1039;patient_107,patient_1015;patient_1244;patient_1256;patient_1488,100,100,6151,121,88,,97,95,84,46,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,15,patient_101;patient_1016;patient_1039;patient_107,patient_1015;patient_1244;patient_1256;patient_1488,100,100,6151,57,90,57,97,95,84,30,,ok
+positive_matched,cell_level,25,True,16,patient_101;patient_1016;patient_1039;patient_1244,patient_1015;patient_107;patient_1256;patient_1488,100,100,6151,127,95,,97,95,84,46,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,16,patient_101;patient_1016;patient_1039;patient_1244,patient_1015;patient_107;patient_1256;patient_1488,100,100,6151,47,96,47,97,95,84,27,,ok
+positive_matched,cell_level,25,True,17,patient_101;patient_1016;patient_1039;patient_1256,patient_1015;patient_107;patient_1244;patient_1488,100,100,6151,113,95,,97,95,84,45,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,17,patient_101;patient_1016;patient_1039;patient_1256,patient_1015;patient_107;patient_1244;patient_1488,100,100,6151,47,96,47,97,95,84,27,,ok
+positive_matched,cell_level,25,True,18,patient_101;patient_1016;patient_1039;patient_1488,patient_1015;patient_107;patient_1244;patient_1256,100,100,6151,120,111,,97,95,84,46,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,18,patient_101;patient_1016;patient_1039;patient_1488,patient_1015;patient_107;patient_1244;patient_1256,100,100,6151,39,111,39,97,95,84,23,,ok
+positive_matched,cell_level,25,True,19,patient_101;patient_1016;patient_107;patient_1244,patient_1015;patient_1039;patient_1256;patient_1488,100,100,6151,139,85,,97,95,84,51,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,19,patient_101;patient_1016;patient_107;patient_1244,patient_1015;patient_1039;patient_1256;patient_1488,100,100,6151,51,87,51,97,95,84,27,,ok
+positive_matched,cell_level,25,True,20,patient_101;patient_1016;patient_107;patient_1256,patient_1015;patient_1039;patient_1244;patient_1488,100,100,6151,117,100,,97,95,84,46,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,20,patient_101;patient_1016;patient_107;patient_1256,patient_1015;patient_1039;patient_1244;patient_1488,100,100,6151,49,102,49,97,95,84,28,,ok
+positive_matched,cell_level,25,True,21,patient_101;patient_1016;patient_107;patient_1488,patient_1015;patient_1039;patient_1244;patient_1256,100,100,6151,139,100,,97,95,84,49,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,21,patient_101;patient_1016;patient_107;patient_1488,patient_1015;patient_1039;patient_1244;patient_1256,100,100,6151,47,101,47,97,95,84,25,,ok
+positive_matched,cell_level,25,True,22,patient_101;patient_1016;patient_1244;patient_1256,patient_1015;patient_1039;patient_107;patient_1488,100,100,6151,127,105,,97,95,84,44,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,22,patient_101;patient_1016;patient_1244;patient_1256,patient_1015;patient_1039;patient_107;patient_1488,100,100,6151,48,106,48,97,95,84,27,,ok
+positive_matched,cell_level,25,True,23,patient_101;patient_1016;patient_1244;patient_1488,patient_1015;patient_1039;patient_107;patient_1256,100,100,6151,138,115,,97,95,84,48,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,23,patient_101;patient_1016;patient_1244;patient_1488,patient_1015;patient_1039;patient_107;patient_1256,100,100,6151,46,115,46,97,95,84,25,,ok
+positive_matched,cell_level,25,True,24,patient_101;patient_1016;patient_1256;patient_1488,patient_1015;patient_1039;patient_107;patient_1244,100,100,6151,116,124,,97,95,84,42,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,24,patient_101;patient_1016;patient_1256;patient_1488,patient_1015;patient_1039;patient_107;patient_1244,100,100,6151,47,124,47,97,95,84,26,,ok
+positive_matched,cell_level,25,True,25,patient_101;patient_1039;patient_107;patient_1244,patient_1015;patient_1016;patient_1256;patient_1488,100,100,6151,144,96,,97,95,84,51,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,25,patient_101;patient_1039;patient_107;patient_1244,patient_1015;patient_1016;patient_1256;patient_1488,100,100,6151,51,97,51,97,95,84,27,,ok
+positive_matched,cell_level,25,True,26,patient_101;patient_1039;patient_107;patient_1256,patient_1015;patient_1016;patient_1244;patient_1488,100,100,6151,116,116,,97,95,84,47,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,26,patient_101;patient_1039;patient_107;patient_1256,patient_1015;patient_1016;patient_1244;patient_1488,100,100,6151,47,117,47,97,95,84,27,,ok
+positive_matched,cell_level,25,True,27,patient_101;patient_1039;patient_107;patient_1488,patient_1015;patient_1016;patient_1244;patient_1256,100,100,6151,135,119,,97,95,84,47,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,27,patient_101;patient_1039;patient_107;patient_1488,patient_1015;patient_1016;patient_1244;patient_1256,100,100,6151,41,119,43,97,95,84,24,,ok
+positive_matched,cell_level,25,True,28,patient_101;patient_1039;patient_1244;patient_1256,patient_1015;patient_1016;patient_107;patient_1488,100,100,6151,126,114,,97,95,84,43,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,28,patient_101;patient_1039;patient_1244;patient_1256,patient_1015;patient_1016;patient_107;patient_1488,100,100,6151,43,115,43,97,95,84,26,,ok
+positive_matched,cell_level,25,True,29,patient_101;patient_1039;patient_1244;patient_1488,patient_1015;patient_1016;patient_107;patient_1256,100,100,6151,131,122,,97,95,84,44,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,29,patient_101;patient_1039;patient_1244;patient_1488,patient_1015;patient_1016;patient_107;patient_1256,100,100,6151,49,122,49,97,95,84,24,,ok
+positive_matched,cell_level,25,True,30,patient_101;patient_1039;patient_1256;patient_1488,patient_1015;patient_1016;patient_107;patient_1244,100,100,6151,118,142,,97,95,84,42,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,30,patient_101;patient_1039;patient_1256;patient_1488,patient_1015;patient_1016;patient_107;patient_1244,100,100,6151,38,143,38,97,95,84,22,,ok
+positive_matched,cell_level,25,True,31,patient_101;patient_107;patient_1244;patient_1256,patient_1015;patient_1016;patient_1039;patient_1488,100,100,6151,125,100,,97,95,84,47,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,31,patient_101;patient_107;patient_1244;patient_1256,patient_1015;patient_1016;patient_1039;patient_1488,100,100,6151,44,101,44,97,95,84,25,,ok
+positive_matched,cell_level,25,True,32,patient_101;patient_107;patient_1244;patient_1488,patient_1015;patient_1016;patient_1039;patient_1256,100,100,6151,146,98,,97,95,84,49,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,32,patient_101;patient_107;patient_1244;patient_1488,patient_1015;patient_1016;patient_1039;patient_1256,100,100,6151,60,98,61,97,95,84,26,,ok
+positive_matched,cell_level,25,True,33,patient_101;patient_107;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_1244,100,100,6151,132,126,,97,95,84,47,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,33,patient_101;patient_107;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_1244,100,100,6151,53,126,53,97,95,84,28,,ok
+positive_matched,cell_level,25,True,34,patient_101;patient_1244;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_107,100,100,6151,144,130,,97,95,84,42,RuntimeWarning: invalid value encountered in divide,ok
+positive_matched,pseudobulk,25,True,34,patient_101;patient_1244;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_107,100,100,6151,57,130,57,97,95,84,27,,ok
+positive_matched,cell_level,180,True,0,patient_101;patient_1015;patient_1016;patient_1039,patient_107;patient_1244;patient_1256;patient_1488,720,720,6151,708,0,,97,95,84,76,,ok
+positive_matched,pseudobulk,180,True,0,patient_101;patient_1015;patient_1016;patient_1039,patient_107;patient_1244;patient_1256;patient_1488,720,720,6151,264,3,264,97,95,84,64,,ok
+positive_matched,cell_level,180,True,1,patient_101;patient_1015;patient_1016;patient_107,patient_1039;patient_1244;patient_1256;patient_1488,720,720,6151,715,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,1,patient_101;patient_1015;patient_1016;patient_107,patient_1039;patient_1244;patient_1256;patient_1488,720,720,6151,291,0,291,97,95,84,66,,ok
+positive_matched,cell_level,180,True,2,patient_101;patient_1015;patient_1016;patient_1244,patient_1039;patient_107;patient_1256;patient_1488,720,720,6151,594,0,,97,95,84,72,,ok
+positive_matched,pseudobulk,180,True,2,patient_101;patient_1015;patient_1016;patient_1244,patient_1039;patient_107;patient_1256;patient_1488,720,720,6151,218,2,218,97,95,84,61,,ok
+positive_matched,cell_level,180,True,3,patient_101;patient_1015;patient_1016;patient_1256,patient_1039;patient_107;patient_1244;patient_1488,720,720,6151,573,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,3,patient_101;patient_1015;patient_1016;patient_1256,patient_1039;patient_107;patient_1244;patient_1488,720,720,6151,219,2,219,97,95,84,61,,ok
+positive_matched,cell_level,180,True,4,patient_101;patient_1015;patient_1016;patient_1488,patient_1039;patient_107;patient_1244;patient_1256,720,720,6151,568,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,4,patient_101;patient_1015;patient_1016;patient_1488,patient_1039;patient_107;patient_1244;patient_1256,720,720,6151,210,4,210,97,95,84,61,,ok
+positive_matched,cell_level,180,True,5,patient_101;patient_1015;patient_1039;patient_107,patient_1016;patient_1244;patient_1256;patient_1488,720,720,6151,766,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,5,patient_101;patient_1015;patient_1039;patient_107,patient_1016;patient_1244;patient_1256;patient_1488,720,720,6151,287,0,287,97,95,84,65,,ok
+positive_matched,cell_level,180,True,6,patient_101;patient_1015;patient_1039;patient_1244,patient_1016;patient_107;patient_1256;patient_1488,720,720,6151,653,0,,97,95,84,72,,ok
+positive_matched,pseudobulk,180,True,6,patient_101;patient_1015;patient_1039;patient_1244,patient_1016;patient_107;patient_1256;patient_1488,720,720,6151,237,1,237,97,95,84,65,,ok
+positive_matched,cell_level,180,True,7,patient_101;patient_1015;patient_1039;patient_1256,patient_1016;patient_107;patient_1244;patient_1488,720,720,6151,633,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,7,patient_101;patient_1015;patient_1039;patient_1256,patient_1016;patient_107;patient_1244;patient_1488,720,720,6151,230,1,230,97,95,84,61,,ok
+positive_matched,cell_level,180,True,8,patient_101;patient_1015;patient_1039;patient_1488,patient_1016;patient_107;patient_1244;patient_1256,720,720,6151,613,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,8,patient_101;patient_1015;patient_1039;patient_1488,patient_1016;patient_107;patient_1244;patient_1256,720,720,6151,213,3,213,97,95,84,63,,ok
+positive_matched,cell_level,180,True,9,patient_101;patient_1015;patient_107;patient_1244,patient_1016;patient_1039;patient_1256;patient_1488,720,720,6151,648,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,9,patient_101;patient_1015;patient_107;patient_1244,patient_1016;patient_1039;patient_1256;patient_1488,720,720,6151,238,1,238,97,95,84,63,,ok
+positive_matched,cell_level,180,True,10,patient_101;patient_1015;patient_107;patient_1256,patient_1016;patient_1039;patient_1244;patient_1488,720,720,6151,613,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,10,patient_101;patient_1015;patient_107;patient_1256,patient_1016;patient_1039;patient_1244;patient_1488,720,720,6151,224,1,224,97,95,84,62,,ok
+positive_matched,cell_level,180,True,11,patient_101;patient_1015;patient_107;patient_1488,patient_1016;patient_1039;patient_1244;patient_1256,720,720,6151,633,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,11,patient_101;patient_1015;patient_107;patient_1488,patient_1016;patient_1039;patient_1244;patient_1256,720,720,6151,233,0,233,97,95,84,62,,ok
+positive_matched,cell_level,180,True,12,patient_101;patient_1015;patient_1244;patient_1256,patient_1016;patient_1039;patient_107;patient_1488,720,720,6151,620,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,12,patient_101;patient_1015;patient_1244;patient_1256,patient_1016;patient_1039;patient_107;patient_1488,720,720,6151,208,1,208,97,95,84,61,,ok
+positive_matched,cell_level,180,True,13,patient_101;patient_1015;patient_1244;patient_1488,patient_1016;patient_1039;patient_107;patient_1256,720,720,6151,597,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,13,patient_101;patient_1015;patient_1244;patient_1488,patient_1016;patient_1039;patient_107;patient_1256,720,720,6151,206,1,206,97,95,84,61,,ok
+positive_matched,cell_level,180,True,14,patient_101;patient_1015;patient_1256;patient_1488,patient_1016;patient_1039;patient_107;patient_1244,720,720,6151,620,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,14,patient_101;patient_1015;patient_1256;patient_1488,patient_1016;patient_1039;patient_107;patient_1244,720,720,6151,211,1,211,97,95,84,60,,ok
+positive_matched,cell_level,180,True,15,patient_101;patient_1016;patient_1039;patient_107,patient_1015;patient_1244;patient_1256;patient_1488,720,720,6151,701,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,15,patient_101;patient_1016;patient_1039;patient_107,patient_1015;patient_1244;patient_1256;patient_1488,720,720,6151,262,4,262,97,95,84,67,,ok
+positive_matched,cell_level,180,True,16,patient_101;patient_1016;patient_1039;patient_1244,patient_1015;patient_107;patient_1256;patient_1488,720,720,6151,587,0,,97,95,84,76,,ok
+positive_matched,pseudobulk,180,True,16,patient_101;patient_1016;patient_1039;patient_1244,patient_1015;patient_107;patient_1256;patient_1488,720,720,6151,225,5,225,97,95,84,66,,ok
+positive_matched,cell_level,180,True,17,patient_101;patient_1016;patient_1039;patient_1256,patient_1015;patient_107;patient_1244;patient_1488,720,720,6151,583,0,,97,95,84,77,,ok
+positive_matched,pseudobulk,180,True,17,patient_101;patient_1016;patient_1039;patient_1256,patient_1015;patient_107;patient_1244;patient_1488,720,720,6151,220,5,220,97,95,84,60,,ok
+positive_matched,cell_level,180,True,18,patient_101;patient_1016;patient_1039;patient_1488,patient_1015;patient_107;patient_1244;patient_1256,720,720,6151,559,0,,97,95,84,76,,ok
+positive_matched,pseudobulk,180,True,18,patient_101;patient_1016;patient_1039;patient_1488,patient_1015;patient_107;patient_1244;patient_1256,720,720,6151,203,4,203,97,95,84,63,,ok
+positive_matched,cell_level,180,True,19,patient_101;patient_1016;patient_107;patient_1244,patient_1015;patient_1039;patient_1256;patient_1488,720,720,6151,606,0,,97,95,84,75,,ok
+positive_matched,pseudobulk,180,True,19,patient_101;patient_1016;patient_107;patient_1244,patient_1015;patient_1039;patient_1256;patient_1488,720,720,6151,240,1,240,97,95,84,66,,ok
+positive_matched,cell_level,180,True,20,patient_101;patient_1016;patient_107;patient_1256,patient_1015;patient_1039;patient_1244;patient_1488,720,720,6151,593,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,20,patient_101;patient_1016;patient_107;patient_1256,patient_1015;patient_1039;patient_1244;patient_1488,720,720,6151,222,1,222,97,95,84,65,,ok
+positive_matched,cell_level,180,True,21,patient_101;patient_1016;patient_107;patient_1488,patient_1015;patient_1039;patient_1244;patient_1256,720,720,6151,591,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,21,patient_101;patient_1016;patient_107;patient_1488,patient_1015;patient_1039;patient_1244;patient_1256,720,720,6151,221,3,221,97,95,84,66,,ok
+positive_matched,cell_level,180,True,22,patient_101;patient_1016;patient_1244;patient_1256,patient_1015;patient_1039;patient_107;patient_1488,720,720,6151,593,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,22,patient_101;patient_1016;patient_1244;patient_1256,patient_1015;patient_1039;patient_107;patient_1488,720,720,6151,217,0,217,97,95,84,64,,ok
+positive_matched,cell_level,180,True,23,patient_101;patient_1016;patient_1244;patient_1488,patient_1015;patient_1039;patient_107;patient_1256,720,720,6151,569,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,23,patient_101;patient_1016;patient_1244;patient_1488,patient_1015;patient_1039;patient_107;patient_1256,720,720,6151,214,4,214,97,95,84,65,,ok
+positive_matched,cell_level,180,True,24,patient_101;patient_1016;patient_1256;patient_1488,patient_1015;patient_1039;patient_107;patient_1244,720,720,6151,605,0,,97,95,84,75,,ok
+positive_matched,pseudobulk,180,True,24,patient_101;patient_1016;patient_1256;patient_1488,patient_1015;patient_1039;patient_107;patient_1244,720,720,6151,206,5,206,97,95,84,61,,ok
+positive_matched,cell_level,180,True,25,patient_101;patient_1039;patient_107;patient_1244,patient_1015;patient_1016;patient_1256;patient_1488,720,720,6151,657,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,25,patient_101;patient_1039;patient_107;patient_1244,patient_1015;patient_1016;patient_1256;patient_1488,720,720,6151,235,2,235,97,95,84,64,,ok
+positive_matched,cell_level,180,True,26,patient_101;patient_1039;patient_107;patient_1256,patient_1015;patient_1016;patient_1244;patient_1488,720,720,6151,616,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,26,patient_101;patient_1039;patient_107;patient_1256,patient_1015;patient_1016;patient_1244;patient_1488,720,720,6151,223,2,223,97,95,84,62,,ok
+positive_matched,cell_level,180,True,27,patient_101;patient_1039;patient_107;patient_1488,patient_1015;patient_1016;patient_1244;patient_1256,720,720,6151,609,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,27,patient_101;patient_1039;patient_107;patient_1488,patient_1015;patient_1016;patient_1244;patient_1256,720,720,6151,220,4,220,97,95,84,63,,ok
+positive_matched,cell_level,180,True,28,patient_101;patient_1039;patient_1244;patient_1256,patient_1015;patient_1016;patient_107;patient_1488,720,720,6151,660,0,,97,95,84,75,,ok
+positive_matched,pseudobulk,180,True,28,patient_101;patient_1039;patient_1244;patient_1256,patient_1015;patient_1016;patient_107;patient_1488,720,720,6151,226,1,226,97,95,84,64,,ok
+positive_matched,cell_level,180,True,29,patient_101;patient_1039;patient_1244;patient_1488,patient_1015;patient_1016;patient_107;patient_1256,720,720,6151,625,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,29,patient_101;patient_1039;patient_1244;patient_1488,patient_1015;patient_1016;patient_107;patient_1256,720,720,6151,209,5,209,97,95,84,63,,ok
+positive_matched,cell_level,180,True,30,patient_101;patient_1039;patient_1256;patient_1488,patient_1015;patient_1016;patient_107;patient_1244,720,720,6151,625,0,,97,95,84,75,,ok
+positive_matched,pseudobulk,180,True,30,patient_101;patient_1039;patient_1256;patient_1488,patient_1015;patient_1016;patient_107;patient_1244,720,720,6151,214,5,214,97,95,84,62,,ok
+positive_matched,cell_level,180,True,31,patient_101;patient_107;patient_1244;patient_1256,patient_1015;patient_1016;patient_1039;patient_1488,720,720,6151,644,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,31,patient_101;patient_107;patient_1244;patient_1256,patient_1015;patient_1016;patient_1039;patient_1488,720,720,6151,215,0,215,97,95,84,63,,ok
+positive_matched,cell_level,180,True,32,patient_101;patient_107;patient_1244;patient_1488,patient_1015;patient_1016;patient_1039;patient_1256,720,720,6151,667,0,,97,95,84,73,,ok
+positive_matched,pseudobulk,180,True,32,patient_101;patient_107;patient_1244;patient_1488,patient_1015;patient_1016;patient_1039;patient_1256,720,720,6151,223,1,223,97,95,84,62,,ok
+positive_matched,cell_level,180,True,33,patient_101;patient_107;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_1244,720,720,6151,642,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,33,patient_101;patient_107;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_1244,720,720,6151,225,0,225,97,95,84,64,,ok
+positive_matched,cell_level,180,True,34,patient_101;patient_1244;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_107,720,720,6151,749,0,,97,95,84,74,,ok
+positive_matched,pseudobulk,180,True,34,patient_101;patient_1244;patient_1256;patient_1488,patient_1015;patient_1016;patient_1039;patient_107,720,720,6151,260,1,260,97,95,84,64,,ok
+positive_paired,cell_level,180,True,,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,1440,1440,6151,941,0,,97,95,84,78,,ok
+positive_paired,pseudobulk,180,True,,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,1440,1440,6151,447,0,447,97,95,84,73,,ok
+positive_paired,cell_level,all,False,,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,5560,5678,6151,2226,0,,97,95,84,80,,ok
+positive_paired,pseudobulk,all,False,,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,patient_101;patient_1015;patient_1016;patient_1039;patient_107;patient_1244;patient_1256;patient_1488,5560,5678,6151,1276,0,1276,97,95,84,79,,ok

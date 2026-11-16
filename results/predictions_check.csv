@@ -1,0 +1,34 @@
+prediction,quantity,predicted,observed,result,note
+1,"cell-level median false discoveries per split, level 25",1 to 10,0,outside,
+1,"cell-level median false discoveries per split, level 50",3 to 20,1,outside,
+1,"cell-level median false discoveries per split, level 100",5 to 40,5,inside,
+1,"cell-level median false discoveries per split, level 180",10 to 80,27,inside,
+1,"cell-level median false discoveries per split, level all",30 to 300,289,inside,
+2,"pseudobulk median false discoveries per split, level 25",0,0,inside,
+2,"pseudobulk splits with at least one discovery, level 25",no more than 7 of 35,2 of 35,inside,
+2,"pseudobulk largest count in one split, level 25",no split above 20,2,inside,
+2,"pseudobulk median false discoveries per split, level 50",0,0,inside,
+2,"pseudobulk splits with at least one discovery, level 50",no more than 7 of 35,1 of 35,inside,
+2,"pseudobulk largest count in one split, level 50",no split above 20,1,inside,
+2,"pseudobulk median false discoveries per split, level 100",0,0,inside,
+2,"pseudobulk splits with at least one discovery, level 100",no more than 7 of 35,6 of 35,inside,
+2,"pseudobulk largest count in one split, level 100",no split above 20,5,inside,
+2,"pseudobulk median false discoveries per split, level 180",0,0,inside,
+2,"pseudobulk splits with at least one discovery, level 180",no more than 7 of 35,7 of 35,inside,
+2,"pseudobulk largest count in one split, level 180",no split above 20,9,inside,
+2,"pseudobulk median false discoveries per split, level all",0,0,inside,
+2,"pseudobulk splits with at least one discovery, level all",no more than 7 of 35,16 of 35,outside,
+2,"pseudobulk largest count in one split, level all",no split above 20,52,outside,
+3,cell-level median from 25 to 180,increases monotonically,"0, 1, 5, 27",inside,read as a strict increase at every step
+3,pseudobulk median from 25 to 180,"flat, no trend","0, 0, 0, 0",inside,"evaluated on the median only, the one number section 6 gives for this; splits with a discovery: 2, 1, 6, 7"
+4,cell-level median at all against 180,higher at all,289 against 27,inside,
+4,pseudobulk median at all against 180,unchanged,0 against 0,inside,"evaluated on the median only, the one number section 6 gives for this; splits with a discovery: 16 against 7; largest count in one split: 52 against 9"
+5,"shuffle median, level 180",0,0,inside,
+5,"shuffle runs with at least one discovery, level 180",no more than 5 of 35,1 of 35,inside,
+5,"shuffle median, level all",0,0,inside,
+5,"shuffle runs with at least one discovery, level all",no more than 5 of 35,1 of 35,inside,
+6,"matched positive control, cell-level median recovery, level 25",at least 90%,54.8%,outside,median of 46 of the 84 gene-set genes in the tested universe
+6,"matched positive control, cell-level median recovery, level 180",at least 90%,88.1%,outside,median of 74 of the 84 gene-set genes in the tested universe
+6,"matched positive control, pseudobulk median recovery, level 25",50% to 85%,31.0%,outside,median of 26 of the 84 gene-set genes in the tested universe
+6,"matched positive control, pseudobulk median recovery, level 180",at least 80%,75.0%,outside,median of 63 of the 84 gene-set genes in the tested universe
+7,"CD14+ monocytes: cell-level above pseudobulk, increasing with cells",same direction as CD4 T cells,not run,not run,"optional secondary analysis (PREREG 3.9), not run so far"
