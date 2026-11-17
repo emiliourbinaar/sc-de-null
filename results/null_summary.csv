@@ -11,3 +11,11 @@ null_split,pseudobulk,180,35,0.0,0,9,7,0.0,3.0,3,0.0,7.0
 null_split,pseudobulk,all,35,0.0,0,52,16,0.0,1.0,2,0.0,16.0
 shuffle,cell_level,180,35,0.0,0,1,1,0.0,0.0,0,,
 shuffle,cell_level,all,35,0.0,0,1,1,0.0,0.0,0,,
+null_split_monocytes,cell_level,25,35,3.0,0,11,26,0.0004626773596545342,88.0,88,,
+null_split_monocytes,cell_level,50,35,14.0,0,67,33,0.00215916101172116,4.0,4,,
+null_split_monocytes,cell_level,100,35,55.0,15,207,35,0.008482418260333127,0.0,0,,
+null_split_monocytes,cell_level,all,35,299.0,161,748,35,0.04611351017890191,0.0,0,,
+null_split_monocytes,pseudobulk,25,35,0.0,0,3,6,0.0,90.0,91,0.0,6.0
+null_split_monocytes,pseudobulk,50,35,0.0,0,3,7,0.0,10.0,12,0.0,7.0
+null_split_monocytes,pseudobulk,100,35,0.0,0,6,8,0.0,6.0,7,0.0,8.0
+null_split_monocytes,pseudobulk,all,35,0.0,0,19,9,0.0,3.0,7,0.0,9.0

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-ANALYSIS_ORDER = ["null_split", "shuffle"]
+ANALYSIS_ORDER = ["null_split", "shuffle", "null_split_monocytes"]
 ARM_ORDER = ["cell_level", "pseudobulk"]
 LEVEL_ORDER = ["25", "50", "100", "180", "all"]
 

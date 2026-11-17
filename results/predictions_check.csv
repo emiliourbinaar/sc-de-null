@@ -19,9 +19,9 @@ prediction,quantity,predicted,observed,result,note
 2,"pseudobulk median false discoveries per split, level all",0,0,inside,
 2,"pseudobulk splits with at least one discovery, level all",no more than 7 of 35,16 of 35,outside,
 2,"pseudobulk largest count in one split, level all",no split above 20,52,outside,
-3,cell-level median from 25 to 180,increases monotonically,"0, 1, 5, 27",inside,read as a strict increase at every step
+3,cell-level median from 25 to 180,increases monotonically,"0, 1, 5, 27",inside,"read as a strict increase at every step; evaluated on the median only, the one number section 6 gives for this; splits with a discovery: 10, 25, 33, 35"
 3,pseudobulk median from 25 to 180,"flat, no trend","0, 0, 0, 0",inside,"evaluated on the median only, the one number section 6 gives for this; splits with a discovery: 2, 1, 6, 7"
-4,cell-level median at all against 180,higher at all,289 against 27,inside,
+4,cell-level median at all against 180,higher at all,289 against 27,inside,"evaluated on the median only, the one number section 6 gives for this; splits with a discovery: 35 against 35; largest count in one split: 845 against 173"
 4,pseudobulk median at all against 180,unchanged,0 against 0,inside,"evaluated on the median only, the one number section 6 gives for this; splits with a discovery: 16 against 7; largest count in one split: 52 against 9"
 5,"shuffle median, level 180",0,0,inside,
 5,"shuffle runs with at least one discovery, level 180",no more than 5 of 35,1 of 35,inside,
@@ -31,4 +31,8 @@ prediction,quantity,predicted,observed,result,note
 6,"matched positive control, cell-level median recovery, level 180",at least 90%,88.1%,outside,median of 74 of the 84 gene-set genes in the tested universe
 6,"matched positive control, pseudobulk median recovery, level 25",50% to 85%,31.0%,outside,median of 26 of the 84 gene-set genes in the tested universe
 6,"matched positive control, pseudobulk median recovery, level 180",at least 80%,75.0%,outside,median of 63 of the 84 gene-set genes in the tested universe
-7,"CD14+ monocytes: cell-level above pseudobulk, increasing with cells",same direction as CD4 T cells,not run,not run,"optional secondary analysis (PREREG 3.9), not run so far"
+7,"CD14+ monocytes, cell-level median against pseudobulk median, level 25",cell-level above pseudobulk,3 against 0,inside,"direction only, no magnitude predicted; evaluated on the median; splits with a discovery: cell-level 26, pseudobulk 6"
+7,"CD14+ monocytes, cell-level median against pseudobulk median, level 50",cell-level above pseudobulk,14 against 0,inside,"direction only, no magnitude predicted; evaluated on the median; splits with a discovery: cell-level 33, pseudobulk 7"
+7,"CD14+ monocytes, cell-level median against pseudobulk median, level 100",cell-level above pseudobulk,55 against 0,inside,"direction only, no magnitude predicted; evaluated on the median; splits with a discovery: cell-level 35, pseudobulk 8"
+7,"CD14+ monocytes, cell-level median against pseudobulk median, level all",cell-level above pseudobulk,299 against 0,inside,"direction only, no magnitude predicted; evaluated on the median; splits with a discovery: cell-level 35, pseudobulk 9"
+7,"CD14+ monocytes, cell-level median from 25 to 100",increasing with cells,"3, 14, 55",inside,"direction only, no magnitude predicted; evaluated on the median, read as a strict increase at every step; all (unbalanced): 299"

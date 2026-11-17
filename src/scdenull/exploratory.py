@@ -68,16 +68,17 @@ def write_exploratory(
     return "\n".join(lines) + "\n"
 
 
-def main() -> None:
-    """Usage: uv run python -m scdenull.exploratory (after scdenull.run_null)."""
+def main(results: Path | None = None) -> None:
+    """Usage: uv run python -m scdenull.exploratory (after scdenull.run_null).
+    Reads results/per_gene/null_rerun.csv.gz and writes to `results`."""
     from scdenull.per_gene import read_per_gene
-    from scdenull.run_null import PER_GENE_PATH, load_null_inputs
+    from scdenull.run_null import PER_GENE_PATH, RESULTS, load_null_inputs
 
+    results = RESULTS if results is None else results
     inputs = load_null_inputs()
-    results = PER_GENE_PATH.parents[1]
+    per_gene = read_per_gene(results / "per_gene" / PER_GENE_PATH.name)
     text = write_exploratory(
-        read_per_gene(PER_GENE_PATH), inputs.counts, inputs.barcodes, inputs.donors,
-        inputs.genes, results,
+        per_gene, inputs.counts, inputs.barcodes, inputs.donors, inputs.genes, results,
     )
     (results / "exploratory_summary.txt").write_text(text)
     print(text)

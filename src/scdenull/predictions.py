@@ -7,6 +7,8 @@ writes results/predictions_check.csv.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
 from scdenull.load import REPO_ROOT
@@ -14,7 +16,8 @@ from scdenull.load import REPO_ROOT
 LEVELS = ["25", "50", "100", "180", "all"]
 BALANCED = LEVELS[:4]
 CELL_RANGES = {"25": (1, 10), "50": (3, 20), "100": (5, 40), "180": (10, 80), "all": (30, 300)}
-MEDIAN_ONLY = "evaluated on the median only, the one number section 6 gives for this"
+MONOCYTES = "null_split_monocytes"  # analysis label of the secondary analysis (PREREG 3.9)
+MEDIAN_ONLY ="evaluated on the median only, the one number section 6 gives for this"
 
 
 def predictions_check(
@@ -113,14 +116,32 @@ def predictions_check(
             f"median of {row['recovered_median']:g} of the {row['n_set_in_universe']:g} "
             "gene-set genes in the tested universe")
 
-    add(7, "CD14+ monocytes: cell-level above pseudobulk, increasing with cells",
-        "same direction as CD4 T cells", "not run", None,
-        "optional secondary analysis (PREREG 3.9), not run so far")
+    if MONOCYTES not in null.index.get_level_values("analysis"):
+        add(7, "CD14+ monocytes: cell-level above pseudobulk, increasing with cells",
+            "same direction as CD4 T cells", "not run", None,
+            "optional secondary analysis (PREREG 3.9), not run so far")
+        return pd.DataFrame(rows)
+
+    cell, pseudobulk = null.loc[(MONOCYTES, "cell_level")], null.loc[(MONOCYTES, "pseudobulk")]
+    direction_only = "direction only, no magnitude predicted; evaluated on the median"
+    for level in ["25", "50", "100", "all"]:
+        add(7, f"CD14+ monocytes, cell-level median against pseudobulk median, level {level}",
+            "cell-level above pseudobulk",
+            f"{cell.loc[level, 'median']:g} against {pseudobulk.loc[level, 'median']:g}",
+            cell.loc[level, "median"] > pseudobulk.loc[level, "median"],
+            f"{direction_only}; splits with a discovery: cell-level "
+            f"{cell.loc[level, 'runs_with_discovery']:g}, pseudobulk "
+            f"{pseudobulk.loc[level, 'runs_with_discovery']:g}")
+    medians = [cell.loc[level, "median"] for level in ["25", "50", "100"]]
+    add(7, "CD14+ monocytes, cell-level median from 25 to 100", "increasing with cells",
+        listed(medians), all(a < b for a, b in zip(medians, medians[1:])),
+        f"{direction_only}, read as a strict increase at every step; "
+        f"all (unbalanced): {cell.loc['all', 'median']:g}")
     return pd.DataFrame(rows)
 
 
-def main() -> None:
-    results = REPO_ROOT / "results"
+def main(results: Path = REPO_ROOT / "results") -> None:
+    """Read the summaries in `results` and write predictions_check.csv there."""
     positive_path = results / "positive_control_summary.csv"
     check = predictions_check(
         pd.read_csv(results / "null_summary.csv"),

@@ -16,6 +16,9 @@ data/
 # each file's SHA-256 is recorded in LOG.md when it is written
 results/per_gene/
 
+# Output of `python -m scdenull.run_all`, compared with results/ and not committed
+reproduction/
+
 # Local tool state
 .claude/
 .pytest_cache/

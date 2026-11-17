@@ -11,6 +11,8 @@ Writes results/gene_filter_candidates.csv.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -53,7 +55,8 @@ def candidate_masks(counts, donors: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
-def main() -> None:
+def main(results: Path = REPO_ROOT / "results") -> None:
+    """Write gene_filter_candidates.csv to `results`."""
     adata = load_kang()
     rows = []
     for cell_type, conditions in POPULATIONS:
@@ -76,8 +79,7 @@ def main() -> None:
                 }
             )
     table = pd.DataFrame(rows)
-    out = REPO_ROOT / "results" / "gene_filter_candidates.csv"
-    table.to_csv(out, index=False)
+    table.to_csv(results / "gene_filter_candidates.csv", index=False)
     print(table.to_string(index=False))
 
 

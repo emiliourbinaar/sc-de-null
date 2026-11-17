@@ -6,6 +6,8 @@ Writes results/inspection.md and results/cell_counts.csv.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
@@ -29,7 +31,8 @@ def block(text: str) -> str:
     return f"```\n{text}\n```\n"
 
 
-def main() -> None:
+def main(results: Path = RESULTS) -> None:
+    """Write inspection.md, cell_counts.csv and xist_by_donor.csv to `results`."""
     adata = load_kang()
     obs = adata.obs
     out: list[str] = ["# Data inspection: Kang et al. 2018 PBMC\n"]
@@ -95,8 +98,8 @@ def main() -> None:
         .rename("n_cells")
         .reset_index()
     )
-    RESULTS.mkdir(exist_ok=True)
-    counts.to_csv(RESULTS / "cell_counts.csv", index=False)
+    results.mkdir(exist_ok=True)
+    counts.to_csv(results / "cell_counts.csv", index=False)
     out.append("Full long table: `results/cell_counts.csv`.\n")
     for cond in obs[CONDITION_COL].cat.categories:
         wide = counts[counts[CONDITION_COL] == cond].pivot(
@@ -150,10 +153,10 @@ def main() -> None:
             "xist_per_10k_counts": g["xist"].sum() / g["total"].sum() * 1e4,
         }
     ).reset_index()
-    xist_tab.to_csv(RESULTS / "xist_by_donor.csv", index=False)
+    xist_tab.to_csv(results / "xist_by_donor.csv", index=False)
     out.append(block(xist_tab.to_string(index=False, float_format="%.4f")))
 
-    (RESULTS / "inspection.md").write_text("\n".join(out))
+    (results / "inspection.md").write_text("\n".join(out))
     print("\n".join(out))
 
 

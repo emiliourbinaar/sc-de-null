@@ -28,7 +28,7 @@ def positive_runs(arm, level, recovered):
     )
 
 
-def example_check():
+def example_check(extra_runs=()):
     cell = {"25": [0, 0, 2], "50": [3, 4, 20], "100": [5, 6, 7], "180": [9, 30, 81],
             "all": [29, 301, 400]}
     pseudobulk = {"25": [0, 0, 0], "50": [0, 0, 1], "100": [0, 0, 21], "180": [0, 1, 1],
@@ -38,12 +38,39 @@ def example_check():
         + [null_runs("null_split", "pseudobulk", level, c) for level, c in pseudobulk.items()]
         + [null_runs("shuffle", "cell_level", "180", [0, 0, 0]),
            null_runs("shuffle", "cell_level", "all", [0, 1, 1])]
+        + list(extra_runs)
     )
     positive = pd.concat(
         [positive_runs("cell_level", 25, [89, 90, 95]), positive_runs("cell_level", 180, [80, 89, 99]),
          positive_runs("pseudobulk", 25, [40, 85, 90]), positive_runs("pseudobulk", 180, [70, 80, 90])]
     )
     return predictions_check(summarise(null), summarise_positive(positive))
+
+
+def test_prediction_7_is_checked_by_direction_once_the_monocytes_are_run():
+    """PREREG section 6, item 7: cell-level above pseudobulk, increasing with
+    cells; no magnitude. Checked on the medians, with the splits beside them."""
+    cell = {"25": [0, 1, 2], "50": [3, 4, 5], "100": [4, 4, 4], "all": [50, 60, 70]}
+    pseudobulk = {"25": [0, 0, 0], "50": [0, 0, 1], "100": [0, 5, 5], "all": [0, 0, 0]}
+    monocytes = [
+        null_runs("null_split_monocytes", arm, level, counts)
+        for arm, by_level in [("cell_level", cell), ("pseudobulk", pseudobulk)]
+        for level, counts in by_level.items()
+    ]
+    check = example_check(extra_runs=monocytes)
+    rows = check[check["prediction"] == 7].set_index("quantity")
+
+    assert len(rows) == 5 and "not run" not in set(rows["result"])
+    above = "CD14+ monocytes, cell-level median against pseudobulk median, level "
+    assert rows.loc[above + "25", "observed"] == "1 against 0"
+    assert list(rows.loc[[above + level for level in ["25", "50", "100", "all"]], "result"]) == [
+        "inside", "inside", "outside", "inside",  # 4 against 5 at 100
+    ]
+    trend = rows.loc["CD14+ monocytes, cell-level median from 25 to 100"]
+    assert (trend["observed"], trend["result"]) == ("1, 4, 4", "outside")  # not a strict increase
+    assert "all (unbalanced): 60" in trend["note"]
+    assert "splits with a discovery: cell-level 2, pseudobulk 0" in rows.loc[above + "25", "note"]
+    assert rows["note"].str.contains("direction only").all()
 
 
 def test_notes_of_predictions_3_and_4_show_the_splits_with_a_discovery():
