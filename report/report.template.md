@@ -3,247 +3,169 @@
 
 # Cell-level and donor-level differential expression when the groups do not differ
 
-A replication and extension of Squair et al. 2021 on one dataset.
-Emilio Urbina. Pre-registration: [`PREREG.md`](../PREREG.md); run log:
-[`LOG.md`](../LOG.md).
+A replication and extension of Squair et al. 2021 on one dataset. Emilio
+Urbina. Pre-registration: [`PREREG.md`](../PREREG.md); run log:
+[`LOG.md`](../LOG.md); further tables and the full design:
+[`supplement.md`](supplement.md).
 
 ## 1. Question
 
 When donors are split into two groups with no biological difference by
 construction, how many genes does a cell-level differential expression (DE)
 test call significant, compared with a donor-level (pseudobulk) test, and how
-does that number change with the number of cells per donor?
+does that number change with the number of cells per donor? A gene called in
+such a split is a false discovery with respect to the group label: donors
+differ, but the label causes nothing. Squair et al. 2021 (*Nat Commun*)
+reported that tests treating each cell as an independent observation produce
+many such discoveries and that tests with one observation per biological
+replicate do not.
 
-A gene called significant in such a split is a false discovery *with respect to
-the group label*: the two sets of cells can differ, because donors differ, but
-the difference is not caused by the label and would not be expected to hold for
-new donors. Squair et al. 2021 (*Nat Commun*) reported that tests which treat
-each cell as an independent observation produce many such discoveries and that
-tests with one observation per biological replicate do not.
+## 2. Data and design
 
-## 2. Data
+Kang et al. 2018 PBMC data (GEO GSE96583), {{n_donors}} donors. Primary
+analysis: the {{cd4_ctrl_cells}} control CD4 T cells ({{cd4_ctrl_min_per_donor}}
+to {{cd4_ctrl_max_per_donor}} per donor) and the {{universe_cd4}} genes
+detected in at least 1% of them. Every one of the {{n_splits}} ways to split the
+donors 4 vs 4 was run at 25, 50, 100 and 180 cells per donor (every donor
+contributing the same number) and with all cells (unbalanced). The cell-level
+arm is a Wilcoxon rank-sum test with each cell one observation; the pseudobulk
+arm sums counts per donor and uses a negative-binomial Wald test (pydeseq2)
+with each donor one observation; both use Benjamini-Hochberg at 5%. A shuffle
+control permutes the labels across cells; a positive control compares group A's
+control cells with group B's stimulated cells in the same 4-vs-4 design. The
+design, the predictions and the failure criteria were committed before any DE
+test was run; the full design is in the supplement, section S1. The
+{{n_splits}} splits reuse the same donors and are not independent, so results
+are medians and ranges over splits, without standard errors.
 
-Kang et al. 2018 PBMC data (GEO GSE96583): {{n_cells_file}} cells and
-{{n_genes_file}} genes from {{n_donors}} donors, each with control and
-interferon-beta-stimulated cells (`results/inspection.md`,
-`results/cell_counts.csv`). The primary analysis uses the {{cd4_ctrl_cells}}
-control CD4 T cells, {{cd4_ctrl_min_per_donor}} to {{cd4_ctrl_max_per_donor}}
-per donor. Genes tested: the {{universe_cd4}} detected in at least 1% of those
-cells (`results/gene_filter_candidates.csv`).
+## 3. Results
 
-## 3. Design
+### 3.1 Null analysis and shuffle control
 
-Fixed in `PREREG.md` sections 3 and 4 before any DE test was run.
-
-- **Splits.** All {{n_splits}} ways to split the {{n_donors}} donors 4 vs 4.
-- **Cells per donor.** 25, 50, 100 and 180 (every donor contributes the same
-  number; nested subsamples, one seed, {{seed}}) and "all" (every cell;
-  unbalanced).
-- **Cell-level arm.** Wilcoxon rank-sum test on log-normalised counts, each
-  cell one observation (scanpy).
-- **Pseudobulk arm.** Raw counts summed per donor, then a negative-binomial
-  Wald test with each donor one observation (pydeseq2).
-- **Both arms:** same cells, same {{n_genes_tested}} genes, Benjamini-Hochberg
-  at 5%. A gene without a p-value counts as tested and not significant.
-- **Shuffle control.** The cell-level test with group labels permuted across
-  cells, at 180 and "all". It removes the donor structure and keeps everything
-  else.
-- **Positive control.** Group A's control cells against group B's stimulated
-  cells for every split: the same unpaired 4-vs-4 design, now with a real
-  difference. Recovery is the share of the `{{gene_set}}` genes (MSigDB
-  {{msigdb_version}}) called significant and higher in stimulated cells.
-- **Secondary analysis.** The null analysis on control CD14+ monocytes.
-
-In total {{n_runs_total}} runs were made; {{n_runs_failed}} failed
-(`results/null_runs.csv`, `results/positive_control_runs.csv`,
-`results/monocyte_runs.csv`). Each was made once, except that the
-{{rerun_total}} null and shuffle runs were repeated one time with identical
-settings to store per-gene results (section 8). The {{n_splits}} splits reuse the same
-{{n_donors}} donors and are not independent, so results are given as a median
-and a range over splits, without standard errors.
-
-## 4. Results
-
-### 4.1 Null analysis: dose-response in cells per donor
-
-Genes called significant per split, CD4 T cells (`results/null_summary.csv`):
+Genes called significant per split, of {{n_genes_tested}} tested
+(`results/null_summary.csv`):
 
 {{null_table}}
 
 ![Genes called significant per split, by cells per donor](../results/figures/null_false_discoveries.png)
 
 The cell-level median rises from {{null_split.cell_level.25.median}} at 25 cells
-per donor to {{null_split.cell_level.180.median}} at 180, and at 180 every one
-of the {{n_splits}} splits has at least one discovery
-({{null_split.cell_level.180.min}} to {{null_split.cell_level.180.max}} genes).
-With all cells the median is {{null_split.cell_level.all.median}} genes,
-{{null_split.cell_level.all.median_fraction_of_tested}} of those tested.
+per donor to {{null_split.cell_level.180.median}} at 180, where every split has
+at least one discovery, and is {{null_split.cell_level.all.median}} with all
+cells ({{null_split.cell_level.all.median_fraction_of_tested}} of tested genes).
+The pseudobulk median is {{null_split.pseudobulk.180.median}} at every level,
+but the arm is not empty: it has a discovery in
+{{null_split.pseudobulk.180.runs_with_discovery}} of {{n_splits}} splits at 180
+and {{null_split.pseudobulk.all.runs_with_discovery}} of {{n_splits}} with all
+cells (up to {{null_split.pseudobulk.all.max}} genes). With labels shuffled
+across cells, the cell-level test has a discovery in
+{{shuffle.cell_level.180.runs_with_discovery}} of {{n_splits}} runs at 180.
 
-The pseudobulk median is {{null_split.pseudobulk.180.median}} at every level.
-The arm is not empty: at 180 it has at least one discovery in
-{{null_split.pseudobulk.180.runs_with_discovery}} of {{n_splits}} splits (up to
-{{null_split.pseudobulk.180.max}} genes), and with all cells in
-{{null_split.pseudobulk.all.runs_with_discovery}} of {{n_splits}} splits (up to
-{{null_split.pseudobulk.all.max}} genes).
+### 3.2 Positive control
 
-### 4.2 Shuffle control
+Recovery of the {{n_set_in_universe}} tested genes of `{{gene_set}}` (MSigDB
+{{msigdb_version}}): significant and higher in stimulated cells. Matched 4-vs-4
+design, median and range over the {{n_splits}} splits
+(`results/positive_control_summary.csv`; the other two denominators and the
+paired 8-donor analysis are in supplement S2):
 
-With labels permuted across cells, the cell-level test has a median of
-{{shuffle.cell_level.180.median}} discoveries at 180 and
-{{shuffle.cell_level.all.median}} at "all", and a discovery in
-{{shuffle.cell_level.180.runs_with_discovery}} and
-{{shuffle.cell_level.all.runs_with_discovery}} of {{n_splits}} runs. Without
-the donor structure, the same test on the same cells is close to empty.
-
-### 4.3 Positive control
-
-Of the {{n_set}} genes in the set, {{n_set_in_file}} are in the data and
-{{n_set_in_universe}} are in the tested universe of {{universe_positive}} genes.
-Recovery (`results/positive_control_summary.csv`; median and range over the
-{{n_splits}} splits for the matched design):
-
-{{positive_table}}
+{{positive_matched_table}}
 
 ![Recovery of the gene set in the positive control](../results/figures/positive_control_recovery.png)
 
-In the matched design the pseudobulk arm recovers a median of
-{{positive_matched.pseudobulk.180.recovery_of_universe_median}} of the tested
-set genes at 180 cells per donor and
-{{positive_matched.pseudobulk.25.recovery_of_universe_median}} at 25; the
-cell-level arm recovers
-{{positive_matched.cell_level.180.recovery_of_universe_median}} and
-{{positive_matched.cell_level.25.recovery_of_universe_median}}. The paired
-analysis is a different, more powerful design and is descriptive only.
+### 3.3 CD14+ monocytes (secondary)
 
-### 4.4 CD14+ monocytes (secondary)
-
-{{mono_ctrl_cells}} control cells, {{mono_ctrl_min_per_donor}} to
-{{mono_ctrl_max_per_donor}} per donor, {{universe_monocytes}} genes tested; no
-shuffle or positive control for this cell type (`results/null_summary.csv`):
+{{mono_ctrl_cells}} control cells ({{mono_ctrl_min_per_donor}} to
+{{mono_ctrl_max_per_donor}} per donor), {{universe_monocytes}} genes tested; no
+shuffle or positive control:
 
 {{monocyte_table}}
 
-## 5. Predictions scorecard
+No verdict was registered for this cell type; its only prediction is the
+direction (supplement S3). The pseudobulk arm had a discovery in
+{{null_split_monocytes.pseudobulk.100.runs_with_discovery}} of {{n_splits}}
+splits at 100 cells per donor and
+{{null_split_monocytes.pseudobulk.all.runs_with_discovery}} of {{n_splits}}
+with all cells, above the limit of {{pseudobulk_limit}} of {{n_splits}} that
+the verdict uses for CD4 T cells.
 
-Section 6 of `PREREG.md` holds the predictions. Each numeric one was checked by
-code (`results/predictions_check.csv`): {{predictions_inside}} of
+## 4. Predictions scorecard
+
+Every numeric prediction of `PREREG.md` section 6 was checked by code
+(`results/predictions_check.csv`): {{predictions_inside}} of
 {{predictions_total}} checks are inside the predicted range and
-{{predictions_outside}} are outside.
-
-{{predictions_table}}
-
-Every miss:
+{{predictions_outside}} outside. Every miss:
 
 {{predictions_misses_table}}
 
-Two readings were made after the results were known and are stated in the
-file: "flat" and "unchanged" for the pseudobulk arm (predictions 3 and 4) are
-judged on the median only, and "increases monotonically" as a strict increase.
-On the median the pseudobulk arm is flat, while its number of splits with a
-discovery is
-{{null_split.pseudobulk.25.runs_with_discovery}},
+The pseudobulk arm's "flat" and "unchanged" predictions (3 and 4) are judged on
+the median, which is {{null_split.pseudobulk.180.median}} throughout; its
+splits with a discovery go {{null_split.pseudobulk.25.runs_with_discovery}},
 {{null_split.pseudobulk.50.runs_with_discovery}},
-{{null_split.pseudobulk.100.runs_with_discovery}},
-{{null_split.pseudobulk.180.runs_with_discovery}} from 25 to 180 and
-{{null_split.pseudobulk.all.runs_with_discovery}} at "all".
+{{null_split.pseudobulk.100.runs_with_discovery}} and
+{{null_split.pseudobulk.180.runs_with_discovery}} from 25 to 180, and
+{{null_split.pseudobulk.all.runs_with_discovery}} with all cells. Counts per
+prediction are in supplement S3.
 
-## 6. Verdict
+## 5. Verdict
 
 The six ordered steps of `PREREG.md` section 7, applied by code at 180 cells per
-donor (`results/verdict.txt`):
-
-```
-{{verdict_text}}
-```
-
-The verdict is **{{verdict_label}}**. Step 4 was passed exactly on its
-threshold: the pseudobulk arm has a discovery in
+donor (`results/verdict.txt`, reproduced in supplement S4), give
+**{{verdict_label}}**. Step 4 was passed exactly on its threshold: the
+pseudobulk arm has a discovery in
 {{null_split.pseudobulk.180.runs_with_discovery}} of {{n_splits}} splits, and
-more than 7 would have given "Partial" ("inflation reproduced; pseudobulk
-control not reproduced"). One more split with a single discovery would have
-changed the verdict.
+more than {{pseudobulk_limit}} would have given "Partial" ("inflation
+reproduced; pseudobulk control not reproduced"). One more split with a single
+discovery would have changed the verdict. Step 5 passed with a pseudobulk
+median recovery of {{positive_matched.pseudobulk.180.recovery_of_universe_median}}
+against a floor of 50%.
 
-## 7. Discussion
+## 6. Discussion
 
 [EMILIO: interpretation]
 
-## 8. Exploratory analysis (post hoc, descriptive)
+## 7. Exploratory analysis (post hoc, descriptive)
 
-This section was not pre-registered. It was added after the null results had
-been seen (amendment of 2026-11-16) and does not enter the verdict. It
-describes which genes are called in the null splits, from per-gene results
-stored in a rerun that reproduced the first run exactly ({{rerun_identical}} of
-{{rerun_total}} runs identical, `results/rerun_comparison.csv`).
-
-Genes called in at least one null split (`results/exploratory_*_called_genes.csv`):
+Not pre-registered: added after the null results were seen (amendment of
+2026-11-16) and outside the verdict. Per-gene results come from a rerun that
+reproduced the first run exactly ({{rerun_identical}} of {{rerun_total}} runs).
+Genes called in at least one null split (`results/exploratory_*.csv`, which
+also give each donor's values for the top 20 genes):
 
 {{exploratory_table}}
 
-For the 20 genes called in the most splits in each row of this table, each
-donor's summed count and counts per million are in
-`results/exploratory_*_top_genes_by_donor.csv`.
-
 [EMILIO: interpretation]
 
-## 9. Limitations
-
-From `PREREG.md` section 9, stated before the analysis:
+## 8. Limitations
 
 - One dataset, {{n_donors}} donors, all lupus patients; one cell type for the
   primary analysis.
-- The {{n_splits}} splits are not independent, and there is one subsampling
-  seed: variability due to which cells are drawn is not measured.
-- Cell-type labels and the upstream gene filter are taken as distributed.
+- The {{n_splits}} splits are not independent, and one subsampling seed was
+  used, so variability from which cells are drawn is not measured.
 - The donors were pooled and processed in one run per condition, so donor
-  differences here carry little technical batch variation. The cell-level
-  counts are probably lower than in studies where each donor is a separate run.
+  differences here carry little technical batch variation; cell-level counts
+  are probably lower than where each donor is a separate run.
 - The positive control uses a very large effect and cannot separate the
-  stimulation from run effects, because control and stimulated cells were
-  processed separately. It shows power for strong signals only.
+  stimulation from run effects (control and stimulated cells were processed
+  separately). It shows power for strong signals only.
+- Cell-type labels and the upstream gene filter are taken as distributed.
+- `WARS1` and `TENT5A` are in the data under older symbols and were not
+  mapped, so {{n_set_in_file}} of {{n_set}} set genes count as present.
+- The verdict rests on a threshold met exactly (section 5).
 
-Found during the analysis:
+## 9. Amendments and AI use
 
-- Two genes of the set, `WARS1` and `TENT5A`, are in the data under their older
-  symbols (`WARS`, `FAM46A`). No symbol mapping was applied, so they count as
-  absent from the file ({{n_set_in_file}} of {{n_set}} present).
-- The verdict rests on a threshold that was met exactly (section 6).
+The pre-registration has {{n_amendments}} dated amendments, each written by
+Emilio in `PREREG.md`; they and the other deviations recorded in `LOG.md` are
+listed in supplement S5.
 
-## 10. Amendments and deviations
-
-Amendments to the pre-registration, each dated and written by Emilio in
-`PREREG.md`:
-
-{{amendments_list}}
-
-Recorded in `LOG.md`:
-
-- The first null run was made from code that was not yet committed. It was
-  rerun once from a committed state with identical settings; all
-  {{rerun_identical}} of {{rerun_total}} runs matched.
-- "Higher expression in stimulated cells" in the recovery definition is read as
-  the sign of each arm's own test statistic.
-- The fallback rule of `PREREG.md` 3.6 was checked on the primary runs and was
-  not triggered (`results/fallback_check.txt`).
-
-## 11. AI-use statement
-
-As disclosed in `PREREG.md` section 8: an AI assistant (Claude, in a Claude Code
-session) scaffolded the repository, drafted the pre-registration's structure
-and parameters, and tabulated the gene filter options and their gene counts.
-The choice of the 1% rule, the predictions and the failure criteria were drafted
-in a separate chat session with Claude, from general reasoning about the
-methods and without any DE output. Emilio reviewed and adopted all of these
-before the pre-registration commit and is responsible for them.
-
-After the pre-registration, Claude (in Claude Code sessions) wrote the analysis
-code and its tests, ran the analyses, and drafted this report and the README.
-Emilio reviewed and accepted each step before the next one started, wrote every
-amendment, and wrote the interpretation in sections 7 and 8.
-
-## 12. Reproducibility
-
-`uv run python -m scdenull.run_all` reruns every analysis from a fresh clone
-into a new directory and compares each regenerated file with the committed one.
-Package versions are pinned in `uv.lock`; the dataset
-(SHA-256 `{{data_sha256}}`) and the gene-set file
-(SHA-256 `{{gmt_sha256}}`) are downloaded and checked against these hashes.
+As disclosed in `PREREG.md` section 8: an AI assistant (Claude, in a Claude
+Code session) scaffolded the repository, drafted the pre-registration's
+structure and parameters, and tabulated the gene filter options. The choice of
+the 1% rule, the predictions and the failure criteria were drafted in a
+separate chat session with Claude, without any DE output. Emilio reviewed and
+adopted all of these before the pre-registration commit and is responsible for
+them. After the pre-registration, Claude (in Claude Code sessions) wrote the
+analysis code and its tests, ran the analyses, and drafted this report and the
+README. Emilio reviewed and accepted each step before the next one started,
+wrote every amendment, and wrote the interpretation in sections 6 and 7.

@@ -5,11 +5,40 @@ import pytest
 from scdenull.docs import render
 
 
+def templates_with_blanks(tmp_path, filled):
+    """A copy of the real templates, with Emilio's blanks filled or not."""
+    from scdenull.docs import BLANK, TEMPLATES
+
+    copy = tmp_path / "templates"
+    copy.mkdir()
+    for template in TEMPLATES.glob("*.template.md"):
+        text = template.read_text()
+        (copy / template.name).write_text(
+            text.replace(BLANK, "Emilio's paragraph.") if filled else text
+        )
+    return copy
+
+
+def test_a_document_with_an_unfilled_blank_is_not_written(tmp_path):
+    """The AI-use statement says Emilio wrote the interpretation, so the report
+    is refused while either [EMILIO: interpretation] blank is unfilled. The
+    other documents are still written; the command fails."""
+    from scdenull.docs import UnfilledBlank, write_documents
+    from scdenull.run_null import RESULTS
+
+    out = tmp_path / "out"
+    with pytest.raises(UnfilledBlank, match="report/report.md"):
+        write_documents(RESULTS, out, templates=templates_with_blanks(tmp_path, filled=False))
+    assert not (out / "report" / "report.md").exists()
+    assert (out / "README.md").exists() and (out / "report" / "supplement.md").exists()
+
+
 def test_documents_are_written_complete_and_with_the_blanks_left_for_emilio(tmp_path):
     from scdenull.docs import write_documents
     from scdenull.run_null import RESULTS
 
-    write_documents(RESULTS, tmp_path)
+    # The blanks must be filled before the report can be written at all.
+    write_documents(RESULTS, tmp_path, templates=templates_with_blanks(tmp_path, filled=True))
     readme = (tmp_path / "README.md").read_text()
     report = (tmp_path / "report" / "report.md").read_text()
 
@@ -21,9 +50,29 @@ def test_documents_are_written_complete_and_with_the_blanks_left_for_emilio(tmp_
     assert "uv run python -m scdenull.run_all" in readme
     assert "PREREG.md" in readme and "Amendments" in readme
     # The discussion and the reading of the exploratory tables are Emilio's.
-    assert report.count("[EMILIO: interpretation]") == 2
+    assert report.count("Emilio's paragraph.") == 2
     assert "exactly on its\nthreshold" in report or "exactly on its threshold" in report
     assert "post hoc" in report and "WARS1" in report and "TENT5A" in report
+
+
+def test_report_keeps_one_table_per_analysis_and_the_supplement_has_the_rest(tmp_path):
+    from scdenull.docs import write_documents
+    from scdenull.run_null import RESULTS
+
+    write_documents(RESULTS, tmp_path, templates=templates_with_blanks(tmp_path, filled=True))
+    report = (tmp_path / "report" / "report.md").read_text()
+    supplement = (tmp_path / "report" / "supplement.md").read_text()
+
+    # Null, positive control, monocytes, predictions misses, exploratory.
+    tables = [line for line in report.splitlines() if line.startswith("| --- |")]
+    assert len(tables) == 5
+    assert "Paired, 8 donors" not in report and "Paired, 8 donors" in supplement
+    assert "Step 1: shuffle control" in supplement and "Step 1:" not in report
+    assert "{{" not in supplement and "novel" not in supplement.lower()
+    # Monocytes: no registered verdict, and the CD4 limit stated beside them.
+    assert "No verdict was registered for this cell type" in report
+    assert "8 of 35\nsplits at 100" in report and "9 of 35\nwith all cells" in report
+    assert "limit of 7 of 35" in report
 
 
 def test_values_are_read_from_the_committed_results_files():

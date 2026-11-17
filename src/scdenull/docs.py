@@ -24,8 +24,16 @@ from scdenull.load import (
     URL,
 )
 from scdenull.subsample import SEED
+from scdenull.verdict import PSEUDOBULK_LIMIT
 
 TEMPLATES = REPO_ROOT / "report"
+BLANK = "[EMILIO: interpretation]"
+# (template in TEMPLATES, document path relative to the repository root)
+DOCUMENTS = [
+    ("README.template.md", "README.md"),
+    ("report.template.md", "report/report.md"),
+    ("supplement.template.md", "report/supplement.md"),
+]
 
 
 ANALYSES = {
@@ -145,38 +153,64 @@ def document_values(results: Path) -> dict[str, str]:
     values["verdict_label"] = re.search(r"Verdict: (.+)\.$", verdict_text).group(1)
 
     # --- Tables ---
-    def null_rows(analyses: list[str]) -> list[dict]:
-        return [
-            {
-                "Analysis": ANALYSES[row["analysis"]],
-                "Arm": ARMS[row["arm"]],
-                "Cells per donor": _level(row["level"]),
-                "Median": _number(row["median"]),
-                "Range": f"{_number(row['min'])} to {_number(row['max'])}",
-                "Splits with a discovery (of 35)": _number(row["runs_with_discovery"]),
-                "Median share of tested genes": _cell("median_fraction_of_tested",
-                                                      row["median_fraction_of_tested"]),
-            }
-            for row in null[null["analysis"].isin(analyses)].to_dict("records")
-        ]
+    def null_rows(columns: dict[str, tuple[str, str]]) -> list[dict]:
+        """One row per level; for each (analysis, arm) in columns, the median
+        with its range and the splits with a discovery."""
+        rows = []
+        for level in ["25", "50", "100", "180", "all"]:
+            row = {"Cells per donor": _level(level)}
+            for heading, (analysis, arm) in columns.items():
+                found = null[(null["analysis"] == analysis) & (null["arm"] == arm)
+                             & (null["level"] == level)]
+                cell = found.iloc[0] if len(found) else None
+                row[f"{heading}: median (range)"] = "not run" if cell is None else (
+                    f"{_number(cell['median'])} ({_number(cell['min'])} to {_number(cell['max'])})"
+                )
+                row[f"{heading}: splits with a discovery"] = (
+                    "" if cell is None else _number(cell["runs_with_discovery"])
+                )
+            if any(value not in ("not run", "") for key, value in row.items()
+                   if key != "Cells per donor"):
+                rows.append(row)
+        return rows
 
-    values["null_table"] = _markdown(null_rows(["null_split", "shuffle"]))
-    values["monocyte_table"] = _markdown(null_rows(["null_split_monocytes"]))
+    values["null_table"] = _markdown(null_rows({
+        "Cell-level": ("null_split", "cell_level"),
+        "Pseudobulk": ("null_split", "pseudobulk"),
+        "Shuffle": ("shuffle", "cell_level"),
+    }))
+    values["monocyte_table"] = _markdown(null_rows({
+        "Cell-level": ("null_split_monocytes", "cell_level"),
+        "Pseudobulk": ("null_split_monocytes", "pseudobulk"),
+    }))
+    def recovered(row: dict) -> str:
+        spread = f" ({_number(row['recovered_min'])} to {_number(row['recovered_max'])})"
+        return _number(row["recovered_median"]) + (spread if row["n_runs"] > 1 else "")
+
     values["positive_table"] = _markdown([
         {
             "Design": ANALYSES[row["analysis"]],
             "Arm": ARMS[row["arm"]],
             "Cells per donor": _level(row["level"]),
-            "Genes recovered": _number(row["recovered_median"]) + (
-                f" ({_number(row['recovered_min'])} to {_number(row['recovered_max'])})"
-                if row["n_runs"] > 1 else ""
-            ),
+            "Genes recovered": recovered(row),
             f"Of {row['n_set_in_universe']} tested": _cell("recovery_of", row["recovery_of_universe_median"]),
             f"Of {row['n_set_in_file']} in the file": _cell("recovery_of", row["recovery_of_file_median"]),
             f"Of {row['n_set']} in the set": _cell("recovery_of", row["recovery_of_set_median"]),
         }
         for row in positive.to_dict("records")
     ])
+    values["positive_matched_table"] = _markdown([
+        {
+            "Arm": ARMS[row["arm"]],
+            "Cells per donor": _level(row["level"]),
+            "Genes recovered": recovered(row),
+            "Median recovery": _cell("recovery_of", row["recovery_of_universe_median"]),
+            "Range": f"{_cell('recovery_of', row['recovery_of_universe_min'])} to "
+                     f"{_cell('recovery_of', row['recovery_of_universe_max'])}",
+        }
+        for row in positive[positive["analysis"] == "positive_matched"].to_dict("records")
+    ])
+    values["pseudobulk_limit"] = str(PSEUDOBULK_LIMIT)
     first = positive.iloc[0]
     values["n_set"] = str(first["n_set"])
     values["n_set_in_file"] = str(first["n_set_in_file"])
@@ -226,26 +260,46 @@ def document_values(results: Path) -> dict[str, str]:
     values["gmt_sha256"] = GMT_SHA256
     prereg = (REPO_ROOT / "PREREG.md").read_text()
     amendments = prereg.split("## Amendments", 1)[1]
-    values["amendments_list"] = "\n".join(
-        f"- {heading}" for heading in re.findall(r"^### (.+)$", amendments, flags=re.MULTILINE)
-    )
+    headings = re.findall(r"^### (.+)$", amendments, flags=re.MULTILINE)
+    values["amendments_list"] = "\n".join(f"- {heading}" for heading in headings)
+    values["n_amendments"] = str(len(headings))
     return values
 
 
-def write_documents(results: Path, root: Path) -> None:
-    """Fill both templates from the files in `results` and write root/README.md
-    and root/report/report.md."""
+class UnfilledBlank(Exception):
+    """A template still holds a blank that only Emilio can fill."""
+
+
+def write_documents(results: Path, root: Path, templates: Path = TEMPLATES) -> None:
+    """Fill every template from the files in `results` and write the documents
+    under root.
+
+    A template that still contains BLANK is not written: the report's AI-use
+    statement says Emilio wrote the interpretation, so it must not ship while
+    his paragraphs are missing. The other documents are written, then
+    UnfilledBlank is raised.
+    """
     values = document_values(results)
-    (root / "report").mkdir(parents=True, exist_ok=True)
-    for template, target in [
-        ("README.template.md", root / "README.md"),
-        ("report.template.md", root / "report" / "report.md"),
-    ]:
-        target.write_text(render((TEMPLATES / template).read_text(), values))
+    refused = []
+    for template, target in DOCUMENTS:
+        text = (templates / template).read_text()
+        if BLANK in text:
+            refused.append(target)
+            continue
+        path = root / target
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render(text, values))
+    if refused:
+        raise UnfilledBlank(
+            f"not written, because {BLANK} is still in the template: {', '.join(refused)}"
+        )
 
 
 def main(results: Path = REPO_ROOT / "results", root: Path = REPO_ROOT) -> None:
-    write_documents(results, root)
+    try:
+        write_documents(results, root)
+    except UnfilledBlank as error:
+        raise SystemExit(str(error)) from None
 
 
 def render(template: str, values: Mapping[str, str]) -> str:

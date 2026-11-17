@@ -11,6 +11,9 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
+# Step 4: more splits than this with a pseudobulk discovery at 180 gives "Partial".
+PSEUDOBULK_LIMIT = 7
+
 
 @dataclass
 class Verdict:
@@ -82,8 +85,9 @@ def verdict(table: pd.DataFrame, matched_recovery_180: float | None = None) -> V
                   "Failed")
         or decide(3, cell <= 27,
                   f"cell-level has a discovery in {cell} of 35 splits (18-27?)", "Inconclusive")
-        or decide(4, pseudobulk > 7,
-                  f"pseudobulk has a discovery in {pseudobulk} of 35 splits (more than 7?)",
+        or decide(4, pseudobulk > PSEUDOBULK_LIMIT,
+                  f"pseudobulk has a discovery in {pseudobulk} of 35 splits "
+                  f"(more than {PSEUDOBULK_LIMIT}?)",
                   "Partial")
         or _step_5_and_6(decide, matched_recovery_180, median_180)
     )

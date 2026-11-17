@@ -19,6 +19,10 @@ results/per_gene/
 # Output of `python -m scdenull.run_all`, compared with results/ and not committed
 reproduction/
 
+# PDF builds of the report (`python -m scdenull.pdf`) and their intermediate files
+report/*.pdf
+report/*.typ
+
 # Local tool state
 .claude/
 .pytest_cache/

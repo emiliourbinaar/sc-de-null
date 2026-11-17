@@ -359,3 +359,43 @@ added as new dated notes, never by editing old entries.
   to the committed ones, runtime 12.3 minutes (12 min 24 s wall time), no
   manual step, clean working tree afterwards. This entry is the only change
   after `7d2716a` and is not yet committed.
+
+## 2026-11-17
+
+- Gate F accepted by Emilio. The entry above is committed at `02a32ad`.
+- Report shortened to about three pages plus Emilio's paragraphs:
+  `report/report.md` keeps the question, data and design in brief, both
+  figures, one table per analysis (null and shuffle, matched positive control,
+  monocytes, prediction misses, exploratory), the verdict, the discussion, the
+  exploratory summary, the limitations and the AI-use statement. The full
+  design, the paired positive control and all denominators, the counts per
+  prediction, the verdict output and the amendments and deviations moved to
+  `report/supplement.md`, generated from `report/supplement.template.md` in
+  the same way. The two null tables are now one row per level. No number
+  changed. Preview PDF: 3.7 pages without the two blanks (10 pt, 2 cm margins).
+- Monocytes: the report states that no verdict was registered for this cell
+  type and that pseudobulk had a discovery in 8 of 35 splits at 100 and 9 of 35
+  at "all", above the limit of 7 of 35 used for CD4 T cells. The 7 is read from
+  `verdict.PSEUDOBULK_LIMIT`, now a named constant (the verdict output is
+  unchanged).
+- The render refuses any document whose template still contains
+  `[EMILIO: interpretation]` and exits with an error, so the report's AI-use
+  statement cannot ship while the interpretation is missing. README and
+  supplement are still written. The previously generated `report/report.md`
+  was removed from the repository for the same reason; it is regenerated once
+  the blanks are filled. Until then `python -m scdenull.run_all` stops at the
+  documents step.
+- Added `LICENSE` (MIT, code only) and a "Data and attribution" section in the
+  README. The three citations were checked against Crossref (DOIs
+  10.1038/nbt.4042, 10.1038/s41467-021-25960-2, 10.1016/j.cels.2015.12.004).
+  Checked: no data file, gene-set file or per-gene file is tracked or has ever
+  been committed (`git log --all --name-only`).
+- PDF build as a separate command, `uv run --group pdf python -m
+  scdenull.pdf`: pandoc (`pypandoc-binary` 1.17) converts Markdown to Typst
+  and `typst` 0.15.0 compiles the PDF, both pinned in a new optional `pdf`
+  dependency group in `uv.lock`. Typst 0.15.0 rather than the newest 0.15.2,
+  which was released less than two weeks earlier. No analysis package changed.
+  PDFs are git-ignored and not part of `run_all`, because they embed their
+  build time and cannot be compared byte for byte.
+- `uv run --group pdf python -m pytest`: 114 passed (the PDF test is skipped
+  without the `pdf` group).

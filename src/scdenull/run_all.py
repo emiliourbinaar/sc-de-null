@@ -89,7 +89,7 @@ def main(out: Path = REPO_ROOT / "reproduction") -> None:
         if (out / "null_runs.csv").read_bytes() == (RESULTS / "null_runs_rerun.csv").read_bytes()
         else "DIFFERENT"
     )
-    for name in ("README.md", "report/report.md"):
+    for name in ("README.md", "report/report.md", "report/supplement.md"):
         same = (out / "documents" / name).read_bytes() == (REPO_ROOT / name).read_bytes()
         table.loc[len(table)] = [name, "identical" if same else "DIFFERENT"]
     table.to_csv(out / "comparison_with_committed.csv", index=False)

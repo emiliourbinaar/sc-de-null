@@ -117,6 +117,44 @@ overwritten. It needs [uv](https://docs.astral.sh/uv/) and runs on CPU; the
 measured runtime of a fresh-clone run is recorded in `LOG.md`. The tests run
 with `uv run pytest`.
 
+PDF versions of the report and the supplement are a separate, optional step:
+
+```
+uv run --group pdf python -m scdenull.pdf
+```
+
+It uses pandoc and Typst from pinned PyPI wheels (about 75 MB, in the optional
+`pdf` dependency group), so nothing needs a system install. It is not part of
+the reproduction because the PDFs hold no number that is not in the Markdown
+and embed their build time, so they cannot be compared byte for byte.
+
+## Data and attribution
+
+No data file and no gene-set file is in this repository; both are downloaded on
+first use into `data/` (git-ignored) and checked against a recorded SHA-256.
+
+- **Dataset.** Kang HM, Subramaniam M, Targ S, et al. Multiplexed droplet
+  single-cell RNA-sequencing using natural genetic variation. *Nat Biotechnol*
+  36, 89-94 (2018). [doi:10.1038/nbt.4042](https://doi.org/10.1038/nbt.4042).
+  Raw data: GEO [GSE96583](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583).
+- **Processed file used here.** The AnnData (`.h5ad`) file served at
+  <{{data_url}}>, the same file that `pertpy.data.kang_2018()` downloads;
+  SHA-256 `{{data_sha256}}`.
+- **Gene set.** `{{gene_set}}` from the MSigDB Hallmark collection, release
+  {{msigdb_version}} (`h.all.v{{msigdb_version}}.symbols.gmt`, SHA-256
+  `{{gmt_sha256}}`). Liberzon A, Birger C, Thorvaldsdóttir H, et al. The
+  Molecular Signatures Database Hallmark Gene Set Collection. *Cell Syst* 1,
+  417-425 (2015).
+  [doi:10.1016/j.cels.2015.12.004](https://doi.org/10.1016/j.cels.2015.12.004).
+  Use of MSigDB is subject to its own terms; the file is not redistributed here.
+- **Replicated study.** Squair JW, Gautier M, Kathe C, et al. Confronting false
+  discoveries in single-cell differential expression. *Nat Commun* 12, 5692
+  (2021).
+  [doi:10.1038/s41467-021-25960-2](https://doi.org/10.1038/s41467-021-25960-2).
+
+The code is released under the MIT License ([`LICENSE`](LICENSE)). The licence
+covers the code only, not the data or the gene set.
+
 ## Where things are
 
 | File | Content |
@@ -124,5 +162,6 @@ with `uv run pytest`.
 | [`PREREG.md`](PREREG.md) | Pre-registration and its dated amendments |
 | [`LOG.md`](LOG.md) | Dated run log, including corrections and interrupted work |
 | [`report/report.md`](report/report.md) | The report |
+| [`report/supplement.md`](report/supplement.md) | Full design and further tables |
 | `results/` | Every reported number, written by code |
 | `src/scdenull/` | The analysis; `tests/` its tests |
