@@ -354,3 +354,8 @@ added as new dated notes, never by editing old entries.
   report said every run was made once; the 420 null and shuffle runs were made
   twice, first run and rerun). No code or result changed. The check is repeated
   on the commit that contains this correction; see the next entry.
+- Fresh-clone check 2, on `7d2716a` (the commit with the correction), done the
+  same way in another new directory: 25 of 25 regenerated files byte-identical
+  to the committed ones, runtime 12.3 minutes (12 min 24 s wall time), no
+  manual step, clean working tree afterwards. This entry is the only change
+  after `7d2716a` and is not yet committed.
