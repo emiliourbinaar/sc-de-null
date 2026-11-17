@@ -336,3 +336,21 @@ added as new dated notes, never by editing old entries.
   gene-filter, exploratory, predictions and report entry points take the
   output directory as an argument for this. `uv run python -m pytest`: 111
   passed.
+- Committed at `cae6082`.
+- Fresh-clone check 1, about 21:14 to 21:27: `git clone` of `cae6082` into a new
+  directory outside the repository, then the one command
+  `uv run python -m scdenull.run_all`, nothing else. uv created a new
+  environment from `uv.lock`; the dataset and the gene-set file were downloaded
+  again and passed their SHA-256 checks. All 844 runs completed. 25 of 25
+  regenerated files are byte-identical to the committed ones: every file in
+  `results/` (run tables, summaries, verdict, predictions check, exploratory
+  tables, both figures), `README.md` and `report/report.md`. Runtime 12.3
+  minutes as measured by the program, 12 min 22 s wall time including the
+  environment and the downloads. No step needed manual help. The uncompressed
+  content of the three per-gene files has the same SHA-256 as in the original
+  runs (compared with `zcat <file> | sha256sum`). The clone's working tree was
+  clean afterwards.
+- After check 1, one sentence of `report/report.template.md` was corrected (the
+  report said every run was made once; the 420 null and shuffle runs were made
+  twice, first run and rerun). No code or result changed. The check is repeated
+  on the commit that contains this correction; see the next entry.

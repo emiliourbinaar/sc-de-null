@@ -54,9 +54,11 @@ Fixed in `PREREG.md` sections 3 and 4 before any DE test was run.
   {{msigdb_version}}) called significant and higher in stimulated cells.
 - **Secondary analysis.** The null analysis on control CD14+ monocytes.
 
-In total {{n_runs_total}} runs were made, each once; {{n_runs_failed}} failed
+In total {{n_runs_total}} runs were made; {{n_runs_failed}} failed
 (`results/null_runs.csv`, `results/positive_control_runs.csv`,
-`results/monocyte_runs.csv`). The {{n_splits}} splits reuse the same
+`results/monocyte_runs.csv`). Each was made once, except that the
+{{rerun_total}} null and shuffle runs were repeated one time with identical
+settings to store per-gene results (section 8). The {{n_splits}} splits reuse the same
 {{n_donors}} donors and are not independent, so results are given as a median
 and a range over splits, without standard errors.
 
