@@ -23,6 +23,9 @@ reproduction/
 report/*.pdf
 report/*.typ
 
+# Papers read for the project (publisher copies, not redistributed)
+sc-de-null-papers/
+
 # Local tool state
 .claude/
 .pytest_cache/

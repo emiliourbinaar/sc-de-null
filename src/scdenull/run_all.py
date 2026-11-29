@@ -16,6 +16,7 @@ import pandas as pd
 
 from scdenull import (
     docs,
+    donor_sex,
     exploratory,
     gene_filters,
     inspect_data,
@@ -68,6 +69,7 @@ def main(out: Path = REPO_ROOT / "reproduction") -> None:
 
     inspect_data.main(out)
     gene_filters.main(out)
+    donor_sex.main(out)  # post-registration (POSTREG.md)
     run_null.main(out, log)
     positive_control.main(out, log)
     monocytes.main(out, log)

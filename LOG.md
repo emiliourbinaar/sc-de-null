@@ -399,3 +399,21 @@ added as new dated notes, never by editing old entries.
   build time and cannot be compared byte for byte.
 - `uv run --group pdf python -m pytest`: 114 passed (the PDF test is skipped
   without the `pdf` group).
+
+## 2026-11-28
+
+- Added `sc-de-null-papers/` (papers read for the project) to `.gitignore`. It
+  has never been committed.
+- Post-registration donor-sex check (`POSTREG.md`; `PREREG.md` is unchanged).
+  First done outside the repository, then added as `python -m
+  scdenull.donor_sex`, which downloads three GEO files to `data/geo/` (ignored
+  by git) and checks their SHA-256: `GSE96583_RAW.tar` (e5d41a32...),
+  `GSE96583_batch2.genes.tsv.gz` (93aa4e9b...) and
+  `GSE96583_batch2.total.tsne.df.tsv.gz` (1d57e72e...), full values in the
+  code. No DE test was run. Output: `results/donor_sex.csv`. `run_all`
+  regenerates and compares this file.
+- Cross-check: XIST UMIs per donor and condition match
+  `results/xist_by_donor.csv` (h5ad) in all 16 rows; singlet counts match in
+  15. For patient_1039 stim GEO has 647 singlets and the h5ad 641.
+- Singlet counts for patient 1039 stim differ between GEO (647) and the h5ad
+  (641); stimulated cells only, so the null test is unaffected.
