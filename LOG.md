@@ -417,3 +417,11 @@ added as new dated notes, never by editing old entries.
   15. For patient_1039 stim GEO has 647 singlets and the h5ad 641.
 - Singlet counts for patient 1039 stim differ between GEO (647) and the h5ad
   (641); stimulated cells only, so the null test is unaffected.
+- Publication dates, from GitHub's activity record (UTC): the pre-registration
+  commit `659be78` was pushed on 2026-11-14 at 16:45:26. The next push was on
+  2026-11-29 at 02:09:59 (2026-11-28 20:09 local, -0600). The amendments of
+  2026-11-14 ("shuffle seed for the "all" level" and "implementation
+  clarifications before any real-data run") were committed locally before the
+  real-data runs, but were first pushed to GitHub then, together with the
+  results. Their order relative to the results therefore rests on local git
+  dates only.

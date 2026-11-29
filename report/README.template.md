@@ -43,7 +43,7 @@ what Emilio decided, is described in [`PREREG.md`](PREREG.md) section 8. After
 it, Claude wrote the analysis code and tests, ran the analyses and drafted the
 documents; Emilio reviewed and accepted each step.
 
-The full write-up is [`report/report.md`](report/report.md).
+Report: in progress.
 
 ## Results in brief
 
@@ -167,7 +167,7 @@ covers the code only, not the data or the gene set.
 |---|---|
 | [`PREREG.md`](PREREG.md) | Pre-registration and its dated amendments |
 | [`LOG.md`](LOG.md) | Dated run log, including corrections and interrupted work |
-| [`report/report.md`](report/report.md) | The report |
+| `report/report.md` | Report: in progress. |
 | [`report/supplement.md`](report/supplement.md) | Full design and further tables |
 | `results/` | Every reported number, written by code |
 | `src/scdenull/` | The analysis; `tests/` its tests |
