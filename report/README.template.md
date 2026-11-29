@@ -102,6 +102,7 @@ Source of every number: `results/null_summary.csv`,
 - Two gene-set genes (`WARS1`, `TENT5A`) are in the data under older symbols
   and were not mapped, so they count as absent.
 - Cell-type labels and the upstream gene filter are taken as distributed.
+- Donor sex is inferred from expression in a check added after the pre-registration: see [`POSTREG.md`](POSTREG.md).
 
 ## Reproduce
 
