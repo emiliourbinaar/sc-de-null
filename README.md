@@ -38,10 +38,8 @@ differential expression"), using the Kang et al. 2018 PBMC data (GEO GSE96583).
   differential expression test was run. Later changes are dated entries in its
   [Amendments](PREREG.md#amendments) section.
 
-Built with AI assistance (Claude). What it did up to the pre-registration, and
-what Emilio decided, is described in [`PREREG.md`](PREREG.md) section 8. After
-it, Claude wrote the analysis code and tests, ran the analyses and drafted the
-documents; Emilio reviewed and accepted each step.
+Built with Claude Code, directed and reviewed by Emilio Urbina; see
+[Data and attribution](#data-and-attribution).
 
 Report: in progress.
 
@@ -160,6 +158,16 @@ first use into `data/` (git-ignored) and checked against a recorded SHA-256.
 
 The code is released under the MIT License ([`LICENSE`](LICENSE)). The licence
 covers the code only, not the data or the gene set.
+
+**Use of AI.** The code and documents in this repository were built with Claude
+Code (Anthropic), with Emilio Urbina directing the work, reviewing the results
+and documents at each step and making the decisions. Claude wrote the analysis
+code and tests, ran the analyses and drafted the documents. The choice of the 1%
+gene filter, the predictions and the failure criteria were drafted in a separate
+chat with Claude, then reviewed and adopted by Emilio before the
+pre-registration was committed, as disclosed in [`PREREG.md`](PREREG.md)
+section 8. The amendments to the pre-registration were drafted with Claude and
+approved by Emilio.
 
 ## Where things are
 
