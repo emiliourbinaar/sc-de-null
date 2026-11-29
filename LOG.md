@@ -432,3 +432,8 @@ added as new dated notes, never by editing old entries.
   `659be78`, pushed four seconds later, is an unchanged ancestor of `master`.
   The inference that the repository was public on 2026-11-14 rests on the
   security log; the push time is from GitHub's activity record.
+- Correction to the entries of 2026-11-14 (line 52) and the review fixes
+  (line 57): the text Emilio supplied for the gene filter rule, predictions and
+  failure criteria came from his Claude Chat planning conversation (PREREG
+  section 8), and so did the review fixes he requested. Entries written in the
+  first person in this log were written by Claude Code.

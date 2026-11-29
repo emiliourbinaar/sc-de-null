@@ -8,7 +8,7 @@ changes `PREREG.md`, the predictions or the verdict.
 
 Drafted with Claude Code; reviewed and adopted by Emilio.
 
-Author: Emilio Urbina
+Adopted by: Emilio Urbina
 
 - **When and where.** This check was done after the pre-registration, after
   every result of this project had been seen, and first outside the repository
