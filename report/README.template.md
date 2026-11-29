@@ -38,6 +38,11 @@ differential expression"), using the Kang et al. 2018 PBMC data (GEO GSE96583).
   differential expression test was run. Later changes are dated entries in its
   [Amendments](PREREG.md#amendments) section.
 
+Built with AI assistance (Claude). What it did up to the pre-registration, and
+what Emilio decided, is described in [`PREREG.md`](PREREG.md) section 8. After
+it, Claude wrote the analysis code and tests, ran the analyses and drafted the
+documents; Emilio reviewed and accepted each step.
+
 The full write-up is [`report/report.md`](report/report.md).
 
 ## Results in brief
