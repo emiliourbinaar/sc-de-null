@@ -425,3 +425,10 @@ added as new dated notes, never by editing old entries.
   real-data runs, but were first pushed to GitHub then, together with the
   results. Their order relative to the results therefore rests on local git
   dates only.
+- Correction to the entry above: "Publication dates" should read "Push dates".
+  Visibility: GitHub's account security log, read by Emilio, shows `repo.create`
+  on 2026-11-14 and no later `repo.access` change. The repository is public, so
+  it has been public since its creation (2026-11-14 16:45:22 UTC, GitHub API).
+  `659be78`, pushed four seconds later, is an unchanged ancestor of `master`.
+  The inference that the repository was public on 2026-11-14 rests on the
+  security log; the push time is from GitHub's activity record.
