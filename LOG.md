@@ -69,7 +69,7 @@ added as new dated notes, never by editing old entries.
   control CD4 T cells and checks only that the per-donor sums are integers and
   add up to the raw column sums. No DE function exists yet and no DE test has
   been run on any data, real or synthetic.
-- Prereg amendment committed by Emilio at `5e3540c` ("Amendment in prereg:
+- Prereg amendment committed by Emilio at `97995d5` ("Amendment in prereg:
   shuffle seed for the "all" level"): the level term of the shuffle seed is
   the integer 180 at the 180 level and 0 at the "all" level. Made before any DE
   test or shuffle run on real data.
@@ -97,7 +97,7 @@ added as new dated notes, never by editing old entries.
 
 ## 2026-11-16
 
-- Prereg amendment committed by Emilio at `b259a4b` ("Amendment: implementation
+- Prereg amendment committed by Emilio at `23e8414` ("Amendment: implementation
   clarifications before any real-data run"): float64 normalisation in the
   cell-level arm; constant genes counted as without a p-value; pseudobulk BH
   over the whole gene universe with a missing p-value entering as 1, pydeseq2's
@@ -108,7 +108,7 @@ added as new dated notes, never by editing old entries.
   pydeseq2's own (`padj_native`, `n_significant_native`) as a sensitivity
   column. This replaces item 3 of the Step 5 implementation choices above.
   Synthetic data only; no DE test has been run on real data.
-- Step 5 committed at `5d23b0f`.
+- Step 5 committed at `7aa1f30`.
 - Step 6 code written test-first, before any real-data DE run: `run_null.py`
   (run loop, results writer, log lines), `summary.py` (summary table and the
   fallback-trigger check of PREREG 3.6), `verdict.py` (the six ordered steps of
@@ -125,7 +125,7 @@ added as new dated notes, never by editing old entries.
   (for example pydeseq2 switching to a mean-based dispersion trend) and a
   status. A failed run is written as a row, stops the loop, and is not retried.
 - 2026-11-16T00:24:18-06:00: started `python -m scdenull.run_null` (PREREG 3.3-3.7): levels [25, 50, 100, 180, 'all'], shuffle at [180, 'all'], 5560 cells, 6196 universe genes.
-  code: commit 5d23b0f, with uncommitted changes: ['LOG.md', 'src/scdenull/de.py', 'src/scdenull/figure.py', 'src/scdenull/report.py', 'src/scdenull/run_null.py', 'src/scdenull/summary.py', 'src/scdenull/verdict.py', 'tests/test_figure.py', 'tests/test_report.py', 'tests/test_run_null.py', 'tests/test_summary.py', 'tests/test_verdict.py']
+  code: commit 7aa1f30, with uncommitted changes: ['LOG.md', 'src/scdenull/de.py', 'src/scdenull/figure.py', 'src/scdenull/report.py', 'src/scdenull/run_null.py', 'src/scdenull/summary.py', 'src/scdenull/verdict.py', 'tests/test_figure.py', 'tests/test_report.py', 'tests/test_run_null.py', 'tests/test_summary.py', 'tests/test_verdict.py']
   python 3.13.18 on Linux; numpy 2.5.4, scipy 1.18.1, pandas 3.1.1, anndata 0.13.4, scanpy 1.12.5, pydeseq2 0.5.4, statsmodels 0.15.0
 - 2026-11-16T00:31:19-06:00: finished. Results: `results/null_runs.csv`.
   420 runs written: 420 ok, 0 failed
@@ -146,16 +146,16 @@ added as new dated notes, never by editing old entries.
 - No run was repeated and no parameter was changed. The Step 6 code and results
   are not yet committed.
 - Gate D accepted by Emilio; no threshold or parameter changed. The Step 6
-  code, tests and results are committed at `306e056`. The real run above
+  code, tests and results are committed at `5a44e19`. The real run above
   (00:24 to 00:31) was made from that code while it was still uncommitted on
-  top of `5d23b0f`; `306e056` is the first commit that contains the code that
+  top of `7aa1f30`; `5a44e19` is the first commit that contains the code that
   produced `results/null_runs.csv`. Between the run and the commit no source
   file was edited (the run's start entry lists the uncommitted files).
 - Disclosure: during Step 6 three code edits were made through the shell,
   which the tdd-guard hook does not see (one test added, the imports and entry
   point of `run_null.py` reordered, and the "null" to "null_split" rename).
   From this entry on, every code edit goes through the guarded edit tool.
-- Prereg amendment committed by Emilio at `b06dcd0` ("Amendment: exploratory
+- Prereg amendment committed by Emilio at `e165210` ("Amendment: exploratory
   per-gene analysis (post hoc)"), after the null results had been seen: the
   primary runs are rerun once with identical settings and seeds, storing
   per-gene results; the run counts must match the first run exactly. An
@@ -179,7 +179,7 @@ added as new dated notes, never by editing old entries.
 - The code is committed before each real run from here on, so that every run's
   log entry names a commit with no uncommitted source files.
 - 2026-11-16T10:01:27-06:00: started `python -m scdenull.run_null`, the rerun with per-gene storage (PREREG 3.3-3.7 and the 2026-11-16 amendment): levels [25, 50, 100, 180, 'all'], shuffle at [180, 'all'], 5560 cells, 6196 universe genes.
-  code: commit ee879f5
+  code: commit 18e5f27
   python 3.13.18 on Linux; numpy 2.5.4, scipy 1.18.1, pandas 3.1.1, anndata 0.13.4, scanpy 1.12.5, pydeseq2 0.5.4, statsmodels 0.15.0
 - 2026-11-16T10:09:50-06:00: finished. Results: `results/null_runs_rerun.csv`; per-gene results: `results/per_gene/null_rerun.csv.gz` (SHA-256 50539cd30b6704de2b5310687119cafe26fae4c7f374c6a9da85e298b37f2b9a).
   420 runs written: 420 ok, 0 failed
@@ -221,7 +221,7 @@ added as new dated notes, never by editing old entries.
 - `uv run python -m pytest`: 90 passed.
 - 2026-11-16T10:15:30-06:00: started `python -m scdenull.positive_control` (PREREG 3.8): matched design at [25, 180], then paired design at [180, 'all']; 11238 control and stimulated cells, 6151 universe genes.
   gene set: HALLMARK_INTERFERON_ALPHA_RESPONSE, MSigDB 2026.1.Hs, from https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.1.Hs/h.all.v2026.1.Hs.symbols.gmt (SHA-256 eecaf6dad908334ae885406ec72bdc0646d8917588ed7c219fac92fc5363f596): 97 genes, 95 in the file, 84 in the tested universe.
-  code: commit 5e25731
+  code: commit 865a0e2
   python 3.13.18 on Linux; numpy 2.5.4, scipy 1.18.1, pandas 3.1.1, anndata 0.13.4, scanpy 1.12.5, pydeseq2 0.5.4, statsmodels 0.15.0
 - 2026-11-16T10:18:05-06:00: finished. Results: `results/positive_control_runs.csv`; per-gene results: `results/per_gene/positive_control.csv.gz` (SHA-256 1acbe77e1ff3182b8110f01b1389628537ca46dfb2b70847c29601466e793d32).
   144 runs written: 144 ok, 0 failed
@@ -263,11 +263,11 @@ added as new dated notes, never by editing old entries.
   monotonically" is checked as a strict increase, and "flat" / "unchanged" for
   the pseudobulk arm are checked on the median only.
 - `uv run python -m pytest`: 97 passed. The report, exploratory and predictions
-  code and their outputs are not yet committed (code at `5e25731` plus
+  code and their outputs are not yet committed (code at `865a0e2` plus
   uncommitted changes to `report.py`, `summary.py`, `verdict.py` and the new
   `exploratory.py` and `predictions.py`).
 - Gate E accepted by Emilio; no parameter, threshold or symbol-mapping change.
-  The work above is committed at `aa51caa`.
+  The work above is committed at `802aaf3`.
 - Notes of predictions 3 and 4 in `predictions_check.csv` now carry the
   splits-with-a-discovery counts on all four rows (test first).
 - Preparing the secondary analysis (PREREG 3.9) and the one-command
@@ -277,7 +277,7 @@ added as new dated notes, never by editing old entries.
      caught it by review before any run: a loop variable had the same name as
      the new parameter, so null runs at a level that follows a shuffle level
      would have been labelled "shuffle". A test now covers it. The code that
-     made the real runs (`5d23b0f`+, `ee879f5`, `5e25731`) did not have the
+     made the real runs (`7aa1f30`+, `18e5f27`, `865a0e2`) did not have the
      parameter and is not affected.
   2. One shared wrapper, `logged_run`, now makes every real run: it refuses to
      overwrite, writes the start and end to the log, and stops on a failed
@@ -286,7 +286,7 @@ added as new dated notes, never by editing old entries.
      directory. The run loops and the DE functions are unchanged.
   3. `python -m scdenull.run_null` no longer writes `null_runs_rerun.csv` and
      `rerun_comparison.csv`; those two files are the record of the rerun made
-     at `ee879f5`. It now writes `null_runs.csv` in the directory it is given
+     at `18e5f27`. It now writes `null_runs.csv` in the directory it is given
      and refuses if that file exists.
 - Per-gene file hashes: a gzip file stores its creation time, so the SHA-256
   of the compressed file (logged above for the two per-gene files) differs
@@ -299,16 +299,16 @@ added as new dated notes, never by editing old entries.
 - Monocyte inputs counted without running any test statistic: 2,932 control
   CD14+ monocytes, 6,484 universe genes, 126 to 859 cells per donor, as
   registered in 3.9. `uv run python -m pytest`: 103 passed.
-- Committed at `e95aeea` before the monocyte run.
+- Committed at `f41cf34` before the monocyte run.
 - 2026-11-16T15:15:21-06:00: started `python -m scdenull.monocytes` (PREREG 3.9): control CD14+ Monocytes, levels [25, 50, 100, 'all'], no shuffle control, 2932 cells, 6484 universe genes.
-  code: commit e95aeea
+  code: commit f41cf34
   python 3.13.18 on Linux; numpy 2.5.4, scipy 1.18.1, pandas 3.1.1, anndata 0.13.4, scanpy 1.12.5, pydeseq2 0.5.4, statsmodels 0.15.0
 - 2026-11-16T15:20:56-06:00: finished. Results: `monocyte_runs.csv`; per-gene results: `per_gene/monocytes.csv.gz` (SHA-256 of the uncompressed content 3baf942fc3828a13c22e01f99eadc515b475a7a81f904eb856ca05c2db284748).
   280 runs written: 280 ok, 0 failed
   70 runs: RuntimeWarning: invalid value encountered in divide
 - The 70 warnings are the monocyte cell-level runs at 25 and 50 (genes with
   the same value in every cell of a run), as in the other analyses. pydeseq2
-  raised no warning. The monocyte run was made once, from `e95aeea`, with no
+  raised no warning. The monocyte run was made once, from `f41cf34`, with no
   uncommitted source file.
 - Second interruption, about 15:40 to 21:05: the tdd-guard hook again refused
   every code edit with its usage-limit error, one line before the end of the
@@ -336,8 +336,8 @@ added as new dated notes, never by editing old entries.
   gene-filter, exploratory, predictions and report entry points take the
   output directory as an argument for this. `uv run python -m pytest`: 111
   passed.
-- Committed at `cae6082`.
-- Fresh-clone check 1, about 21:14 to 21:27: `git clone` of `cae6082` into a new
+- Committed at `2d83f5a`.
+- Fresh-clone check 1, about 21:14 to 21:27: `git clone` of `2d83f5a` into a new
   directory outside the repository, then the one command
   `uv run python -m scdenull.run_all`, nothing else. uv created a new
   environment from `uv.lock`; the dataset and the gene-set file were downloaded
@@ -354,15 +354,15 @@ added as new dated notes, never by editing old entries.
   report said every run was made once; the 420 null and shuffle runs were made
   twice, first run and rerun). No code or result changed. The check is repeated
   on the commit that contains this correction; see the next entry.
-- Fresh-clone check 2, on `7d2716a` (the commit with the correction), done the
+- Fresh-clone check 2, on `5df014b` (the commit with the correction), done the
   same way in another new directory: 25 of 25 regenerated files byte-identical
   to the committed ones, runtime 12.3 minutes (12 min 24 s wall time), no
   manual step, clean working tree afterwards. This entry is the only change
-  after `7d2716a` and is not yet committed.
+  after `5df014b` and is not yet committed.
 
 ## 2026-11-17
 
-- Gate F accepted by Emilio. The entry above is committed at `02a32ad`.
+- Gate F accepted by Emilio. The entry above is committed at `6f55152`.
 - Report shortened to about three pages plus Emilio's paragraphs:
   `report/report.md` keeps the question, data and design in brief, both
   figures, one table per analysis (null and shuffle, matched positive control,

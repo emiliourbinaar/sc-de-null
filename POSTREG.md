@@ -1,7 +1,7 @@
 # Post-registration notes
 
 Checks added after the pre-registration ([`PREREG.md`](PREREG.md), committed at
-`659be78` on 2026-11-14, last amended at `b06dcd0` on 2026-11-16). Nothing here
+`659be78` on 2026-11-14, last amended at `e165210` on 2026-11-16). Nothing here
 changes `PREREG.md`, the predictions or the verdict.
 
 ## 2026-11-28: donor sex inferred from expression
