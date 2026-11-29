@@ -155,9 +155,9 @@ also give each donor's values for the top 20 genes):
 
 ## 9. Amendments and AI use
 
-The pre-registration has {{n_amendments}} dated amendments, each written by
-Emilio in `PREREG.md`; they and the other deviations recorded in `LOG.md` are
-listed in supplement S5.
+The pre-registration has {{n_amendments}} dated amendments, each drafted with
+Claude and approved by Emilio, in `PREREG.md`; they and the other deviations
+recorded in `LOG.md` are listed in supplement S5.
 
 As disclosed in `PREREG.md` section 8: an AI assistant (Claude, in a Claude
 Code session) scaffolded the repository, drafted the pre-registration's
@@ -167,5 +167,6 @@ separate chat session with Claude, without any DE output. Emilio reviewed and
 adopted all of these before the pre-registration commit and is responsible for
 them. After the pre-registration, Claude (in Claude Code sessions) wrote the
 analysis code and its tests, ran the analyses, and drafted this report and the
-README. Emilio reviewed and accepted each step before the next one started,
-wrote every amendment, and wrote the interpretation in sections 6 and 7.
+README. Emilio reviewed the results and documents at each step. [EMILIO:
+confirm when sections 6 and 7 are filled: "Emilio wrote the interpretation in
+sections 6 and 7."]

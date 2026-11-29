@@ -100,8 +100,8 @@ observed value and a note on how it was read.
 
 ## S5. Amendments and deviations
 
-Amendments to the pre-registration, each dated and written by Emilio in
-`PREREG.md`:
+Amendments to the pre-registration, each dated, drafted with Claude and approved
+by Emilio, in `PREREG.md`:
 
 {{amendments_list}}
 

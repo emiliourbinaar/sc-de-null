@@ -128,8 +128,8 @@ Matched: step 6. Verdict: Replicated.
 
 ## S5. Amendments and deviations
 
-Amendments to the pre-registration, each dated and written by Emilio in
-`PREREG.md`:
+Amendments to the pre-registration, each dated, drafted with Claude and approved
+by Emilio, in `PREREG.md`:
 
 - 2026-11-14: shuffle seed for the "all" level
 - 2026-11-14: implementation clarifications before any real-data run
