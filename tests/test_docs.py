@@ -9,9 +9,19 @@ from scdenull.docs import render
 
 
 def templates_with_blanks(tmp_path, filled):
-    """A copy of the real templates, with Emilio's blanks filled and the other
-    [EMILIO: ...] markers confirmed, or not."""
+    """A copy of the real templates whose report has its own two blanks, in place
+    of the text of section 6 and the text after the table of section 7, filled
+    or not. It is the same before and after Emilio fills the real ones. Other
+    [EMILIO: ...] markers are confirmed if filled."""
     from scdenull.docs import BLANK, TEMPLATES
+
+    def own_blanks(report):
+        for before, after in [("## 6. Discussion\n\n", "\n\n## 7. "),
+                              ("{{exploratory_table}}\n\n", "\n\n## 8. ")]:
+            head, rest = report.split(before)
+            _, tail = rest.split(after, 1)
+            report = head + before + BLANK + after + tail
+        return report
 
     def fill(text):
         return re.sub(r"\[EMILIO:[^\]]*\]", "Confirmed.", text.replace(BLANK, "Emilio's paragraph."))
@@ -20,6 +30,8 @@ def templates_with_blanks(tmp_path, filled):
     copy.mkdir()
     for template in TEMPLATES.glob("*.template.md"):
         text = template.read_text()
+        if template.name == "report.template.md":
+            text = own_blanks(text)
         (copy / template.name).write_text(fill(text) if filled else text)
     return copy
 
