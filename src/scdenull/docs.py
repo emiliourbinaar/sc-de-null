@@ -28,6 +28,8 @@ from scdenull.verdict import PSEUDOBULK_LIMIT
 
 TEMPLATES = REPO_ROOT / "report"
 BLANK = "[EMILIO: interpretation]"
+# Every text that only Emilio can fill or confirm starts with this, BLANK included.
+MARKER = "[EMILIO:"
 # (template in TEMPLATES, document path relative to the repository root)
 DOCUMENTS = [
     ("README.template.md", "README.md"),
@@ -267,31 +269,31 @@ def document_values(results: Path) -> dict[str, str]:
 
 
 class UnfilledBlank(Exception):
-    """A template still holds a blank that only Emilio can fill."""
+    """A document still holds a marker that only Emilio can fill or confirm."""
 
 
 def write_documents(results: Path, root: Path, templates: Path = TEMPLATES) -> None:
     """Fill every template from the files in `results` and write the documents
     under root.
 
-    A template that still contains BLANK is not written: the report's AI-use
-    statement says Emilio wrote the interpretation, so it must not ship while
-    his paragraphs are missing. The other documents are written, then
-    UnfilledBlank is raised.
+    A document whose rendered text still contains MARKER is not written: the
+    interpretation paragraphs, and the placeholder in the report's AI-use
+    statement for the sentence saying Emilio wrote them, are Emilio's to fill or
+    confirm. The other documents are written, then UnfilledBlank is raised.
     """
     values = document_values(results)
     refused = []
     for template, target in DOCUMENTS:
-        text = (templates / template).read_text()
-        if BLANK in text:
+        text = render((templates / template).read_text(), values)
+        if MARKER in text:
             refused.append(target)
             continue
         path = root / target
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(render(text, values))
+        path.write_text(text)
     if refused:
         raise UnfilledBlank(
-            f"not written, because {BLANK} is still in the template: {', '.join(refused)}"
+            f'not written, because a "{MARKER}" marker is still in the text: {", ".join(refused)}'
         )
 
 

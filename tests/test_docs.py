@@ -1,28 +1,34 @@
 """README.md and report/report.md are filled from results files by code."""
 
+import re
+import shutil
+
 import pytest
 
 from scdenull.docs import render
 
 
 def templates_with_blanks(tmp_path, filled):
-    """A copy of the real templates, with Emilio's blanks filled or not."""
+    """A copy of the real templates, with Emilio's blanks filled and the other
+    [EMILIO: ...] markers confirmed, or not."""
     from scdenull.docs import BLANK, TEMPLATES
+
+    def fill(text):
+        return re.sub(r"\[EMILIO:[^\]]*\]", "Confirmed.", text.replace(BLANK, "Emilio's paragraph."))
 
     copy = tmp_path / "templates"
     copy.mkdir()
     for template in TEMPLATES.glob("*.template.md"):
         text = template.read_text()
-        (copy / template.name).write_text(
-            text.replace(BLANK, "Emilio's paragraph.") if filled else text
-        )
+        (copy / template.name).write_text(fill(text) if filled else text)
     return copy
 
 
 def test_a_document_with_an_unfilled_blank_is_not_written(tmp_path):
-    """The AI-use statement says Emilio wrote the interpretation, so the report
-    is refused while either [EMILIO: interpretation] blank is unfilled. The
-    other documents are still written; the command fails."""
+    """The report is refused while an [EMILIO: ...] marker is left: the two
+    [EMILIO: interpretation] blanks, and the placeholder in the AI-use statement
+    for the sentence saying Emilio wrote the interpretation. The other documents
+    are still written; the command fails."""
     from scdenull.docs import UnfilledBlank, write_documents
     from scdenull.run_null import RESULTS
 
@@ -31,6 +37,35 @@ def test_a_document_with_an_unfilled_blank_is_not_written(tmp_path):
         write_documents(RESULTS, out, templates=templates_with_blanks(tmp_path, filled=False))
     assert not (out / "report" / "report.md").exists()
     assert (out / "README.md").exists() and (out / "report" / "supplement.md").exists()
+
+
+def test_any_remaining_emilio_marker_refuses_the_document(tmp_path):
+    """Both interpretation blanks filled, but another marker (such as a sentence
+    Emilio has yet to confirm) is left in the report."""
+    from scdenull.docs import UnfilledBlank, write_documents
+    from scdenull.run_null import RESULTS
+
+    templates = templates_with_blanks(tmp_path, filled=True)
+    report = templates / "report.template.md"
+    report.write_text(report.read_text() + "\n[EMILIO:\nconfirm this sentence]\n")
+    with pytest.raises(UnfilledBlank, match="report/report.md"):
+        write_documents(RESULTS, tmp_path / "out", templates=templates)
+
+
+def test_a_marker_that_comes_in_with_a_value_refuses_the_document(tmp_path):
+    """The rendered text is checked, not only the template: here the marker is
+    in a results file that the supplement quotes."""
+    from scdenull.docs import UnfilledBlank, write_documents
+    from scdenull.run_null import RESULTS
+
+    results = tmp_path / "results"
+    shutil.copytree(RESULTS, results, ignore=shutil.ignore_patterns("per_gene", "figures"))
+    verdict = results / "verdict.txt"
+    verdict.write_text("[EMILIO: check]\n" + verdict.read_text())
+    with pytest.raises(UnfilledBlank, match="report/supplement.md"):
+        write_documents(
+            results, tmp_path / "out", templates=templates_with_blanks(tmp_path, filled=True)
+        )
 
 
 def test_documents_are_written_complete_and_with_the_blanks_left_for_emilio(tmp_path):
